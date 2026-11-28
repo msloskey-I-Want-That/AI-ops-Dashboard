@@ -54,7 +54,7 @@ function render(h) {
           <div class="health-item-detail">${esc(a.detail)} · ${agoFrom(a.ts, now)}</div>
         </div>
         <div class="health-item-actions">
-          ${a.kind === 'pending_approval' ? `<a class="btn btn-primary btn-xs" href="#/approvals?batch=${esc(a.batch_id)}">Review</a>` : ''}
+          ${a.kind === 'pending_approval' && a.batch_id ? `<a class="btn btn-primary btn-xs" href="#/approvals?batch=${esc(a.batch_id)}">Review</a>` : ''}
           ${a.kind === 'held' ? `<a class="btn btn-secondary btn-xs" href="#/approvals?batch=${esc(a.batch_id)}">Open</a>` : ''}
           ${a.kind === 'failed' || a.kind === 'stalled' ? `<button class="btn btn-secondary btn-xs" data-ack="${esc(a.batch_id)}">Acknowledge</button>` : ''}
         </div>
@@ -73,6 +73,9 @@ function render(h) {
         <td class="num">${num(p.not_ingested)}</td>
         <td class="num">${num(p.led_pending)}</td>
         <td class="num">${num(p.led_ingested)}</td>
+        <td class="num ${p.check_error ? 'text-danger' : ''}">${p.matter_checked_at ? num(p.sources_total) : '—'}</td>
+        <td class="num ${Number(p.needs_ocr) ? 'text-danger' : ''}">${p.matter_checked_at ? num(p.needs_ocr) : '—'}</td>
+        <td>${p.matter_checked_at ? agoFrom(p.matter_checked_at, now) : 'not reported yet'}</td>
         <td>${agoFrom(p.last_done, now)}</td>
       </tr>`;
     })
@@ -105,8 +108,8 @@ function render(h) {
       <h2>By matter</h2>
       <div class="glass-panel">
         <table class="data-table">
-          <thead><tr><th>Matter</th><th class="num">Files tracked</th><th class="num">Missing from GCS</th><th class="num">Not ingested</th><th class="num">Awaiting approval</th><th class="num">Ingested via runner</th><th>Last batch done</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="7" class="text-muted">No matters.</td></tr>'}</tbody>
+          <thead><tr><th>Matter</th><th class="num">Files tracked</th><th class="num">Missing from GCS</th><th class="num">Not ingested</th><th class="num">Awaiting approval</th><th class="num">Ingested via runner</th><th class="num">In matter DB</th><th class="num">Needs OCR</th><th>Matter checked</th><th>Last batch done</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="10" class="text-muted">No matters.</td></tr>'}</tbody>
         </table>
       </div>
       <p class="health-foot">Tracker counts refreshed ${cacheAge == null ? 'never' : ago(cacheAge)} (updates every 5 minutes).${h.unmapped_ledger_files ? ` ${num(h.unmapped_ledger_files)} files are in folders not yet mapped to a matter.` : ''}</p>
