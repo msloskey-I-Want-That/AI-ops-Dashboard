@@ -2,6 +2,7 @@ import { initApprovalsView } from './approvals.js';
 import { initHealthView, stopHealthView } from './health.js';
 import { initTodayView, stopTodayView } from './today.js';
 import { initMatterView, stopMatterView } from './matter.js';
+import { initSearchView } from './search.js';
 import { supabase } from './supabase-client.js';
 import { signInWithGoogle, signOut, getSession, onAuthChange, getCachedGoogleToken, clearGoogleToken } from './auth.js';
 import {
@@ -174,6 +175,7 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
     else stopHealthView();
     if (view === 'today') initTodayView(state.session?.user?.email);
     else stopTodayView();
+    if (view === 'search') initSearchView();
     stopMatterView();
     syncTabbar(view);
     document.body.classList.remove('nav-open');
@@ -1889,3 +1891,16 @@ async function updateApproveBadge() {
 setInterval(() => state.session && updateApproveBadge(), 60000);
 setTimeout(() => state.session && updateApproveBadge(), 3000);
 el('btn-refresh-health')?.addEventListener('click', () => initHealthView());
+
+
+// ---------------- Boot overlay ----------------
+(function boot() {
+  const b = document.getElementById('boot');
+  if (!b) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem('aiops-booted') === '1'; sessionStorage.setItem('aiops-booted', '1'); } catch { /* ignore */ }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (seen || reduce) { b.remove(); return; }
+  setTimeout(() => b.classList.add('is-done'), 1700);
+  setTimeout(() => b.remove(), 2400);
+})();

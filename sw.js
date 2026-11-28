@@ -8,6 +8,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(d.title || 'AI Ops', {
       body: d.body || '',
+      icon: d.icon || 'icons/icon-192.png',
+      badge: d.badge || 'icons/badge-96.png',
       tag: d.tag || 'ai-ops',
       renotify: true,
       data: { url: d.url || self.registration.scope },

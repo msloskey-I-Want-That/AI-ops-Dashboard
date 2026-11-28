@@ -38,7 +38,7 @@ async function fetchAll() {
     supabase.rpc('get_health_overview'),
     supabase
       .from('ingest_batches')
-      .select('id,file_count,total_bytes,sealed_at,ingestion_projects(display_name)')
+      .select('id,project_id,kind,file_count,total_bytes,sealed_at,ingestion_projects(display_name)')
       .eq('status', 'pending_approval')
       .order('sealed_at', { ascending: false }),
     supabase
@@ -66,6 +66,10 @@ function core(state) {
       <circle class="core-ring r3" cx="80" cy="80" r="74" />
       <circle class="core-ring r2" cx="80" cy="80" r="58" />
       <g class="core-ticks">${Array.from({ length: 36 }, (_, i) => `<line x1="80" y1="8" x2="80" y2="${i % 3 === 0 ? 17 : 13}" transform="rotate(${i * 10} 80 80)"/>`).join('')}</g>
+      <g class="core-reticle">
+        <path d="M80 14 A66 66 0 0 1 146 80" /><path d="M80 146 A66 66 0 0 1 14 80" />
+      </g>
+      <g class="core-cross"><path d="M80 2v10M80 148v10M2 80h10M148 80h10" /></g>
       <circle class="core-pulse" cx="80" cy="80" r="30" />
       <circle class="core-dot" cx="80" cy="80" r="22" />
     </svg>
@@ -145,7 +149,11 @@ function render(d) {
     )
     .join('');
 
-  const needs = pendHtml + attHtml;
+  const clean = pending.filter((b) => b.project_id && b.kind !== 'unprovisioned' && b.kind !== 'unrouted');
+  const bulk = clean.length >= 2
+    ? `<div class="hud-bulk"><span class="mono">${clean.length} clean batches ready · ${nf.format(clean.reduce((s, b) => s + Number(b.file_count || 0), 0))} files</span><button class="hud-btn hud-btn-go" id="btn-approve-all">Approve all ${clean.length}</button></div>`
+    : '';
+  const needs = bulk + pendHtml + attHtml;
   const more = att.length > 5 ? `<a class="hud-link" href="#/health">${att.length - 5} more on Health →</a>` : '';
 
   const actHtml = recent.length
@@ -195,6 +203,7 @@ function render(d) {
   });
   document.querySelectorAll('#today-body [data-count]').forEach((n) => countUp(n, Number(n.dataset.count)));
   bindActions();
+  bindBulk(clean);
 }
 
 function countUp(node, to) {
@@ -210,6 +219,31 @@ function countUp(node, to) {
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+}
+
+function bindBulk(clean) {
+  const btn = el('btn-approve-all');
+  if (!btn) return;
+  let armed = false;
+  btn.addEventListener('click', async () => {
+    if (!armed) {
+      armed = true;
+      btn.textContent = `Tap to confirm ${clean.length}`;
+      btn.classList.add('is-armed');
+      setTimeout(() => {
+        if (btn.isConnected && armed) { armed = false; btn.textContent = `Approve all ${clean.length}`; btn.classList.remove('is-armed'); }
+      }, 4000);
+      return;
+    }
+    btn.disabled = true;
+    let ok = 0;
+    for (const b of clean) {
+      btn.textContent = `Approving ${ok + 1} of ${clean.length}…`;
+      try { await setBatchStatus(b.id, 'approved', userEmail); ok++; } catch { /* keep going; shown below */ }
+    }
+    btn.textContent = ok === clean.length ? `Approved ${ok}` : `Approved ${ok} of ${clean.length}`;
+    setTimeout(load, 800);
+  });
 }
 
 // Two-step approve: first tap arms the button, second tap within 4s sends it.
