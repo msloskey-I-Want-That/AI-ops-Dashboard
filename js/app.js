@@ -1,6 +1,7 @@
 import { initApprovalsView } from './approvals.js';
 import { initHealthView, stopHealthView } from './health.js';
 import { initTodayView, stopTodayView } from './today.js';
+import { initMatterView, stopMatterView } from './matter.js';
 import { supabase } from './supabase-client.js';
 import { signInWithGoogle, signOut, getSession, onAuthChange, getCachedGoogleToken, clearGoogleToken } from './auth.js';
 import {
@@ -148,7 +149,7 @@ function renderAuthState() {
 
 async function bootApp() {
   await refreshProjects();
-  if (window.location.hash.startsWith('#/approvals') || window.location.hash === '#approvals' || window.location.hash.startsWith('#/health')) {
+  if (window.location.hash.startsWith('#/approvals') || window.location.hash === '#approvals' || window.location.hash.startsWith('#/health') || window.location.hash.startsWith('#/matter/')) {
     handleRoute();
   } else {
     initTodayView(state.session?.user?.email);
@@ -173,6 +174,7 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
     else stopHealthView();
     if (view === 'today') initTodayView(state.session?.user?.email);
     else stopTodayView();
+    stopMatterView();
     syncTabbar(view);
     document.body.classList.remove('nav-open');
     window.scrollTo(0, 0);
@@ -1820,8 +1822,29 @@ el('btn-refresh-approvals')?.addEventListener('click', () => {
   initApprovalsView(state.projects, state.session?.user?.email);
 });
 
+function showMatterRoute(id) {
+  document.querySelectorAll('.view').forEach((v) => (v.hidden = true));
+  el('view-matter').hidden = false;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.remove('is-active'));
+  document.querySelectorAll('#tabbar .tab').forEach((b) => b.classList.remove('is-active'));
+  stopTodayView();
+  stopHealthView();
+  document.body.classList.remove('nav-open');
+  window.scrollTo(0, 0);
+  initMatterView(id);
+}
+
 function handleRoute() {
   const hash = window.location.hash;
+  if (hash.startsWith('#/matter/')) {
+    showMatterRoute(hash.slice('#/matter/'.length).split('?')[0]);
+    return;
+  }
+  stopMatterView();
+  if (hash === '#/today') {
+    document.querySelector('.nav-item[data-view="today"]')?.click();
+    return;
+  }
   if (hash.startsWith('#/health')) {
     const hb = document.querySelector('.nav-item[data-view="health"]');
     if (hb && !hb.classList.contains('is-active')) hb.click();

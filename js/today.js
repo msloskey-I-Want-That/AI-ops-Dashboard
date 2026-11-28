@@ -83,7 +83,7 @@ function gauge(p) {
   const C = 2 * Math.PI * 40;
   const label = pct >= 0.9995 ? '100' : (pct * 100).toFixed(pct >= 0.99 ? 1 : 0);
   return `
-  <div class="hud-gauge hud-${key}" title="${esc(p.display_name)}: ${nf.format(indexed)} of ${nf.format(total)} readable">
+  <a class="hud-gauge hud-${key}" href="#/matter/${esc(p.id)}" title="${esc(p.display_name)}: ${nf.format(indexed)} of ${nf.format(total)} readable">
     <svg viewBox="0 0 100 100">
       <circle class="g-track" cx="50" cy="50" r="40" />
       <circle class="g-fill" cx="50" cy="50" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 50 50)" />
@@ -91,7 +91,7 @@ function gauge(p) {
     <div class="g-center"><span class="g-pct">${label}<small>%</small></span></div>
     <div class="g-name">${esc(p.display_name)}</div>
     <div class="g-sub">${compact(total)} files${Number(p.needs_ocr) ? ` · ${p.needs_ocr} OCR` : ''}</div>
-  </div>`;
+  </a>`;
 }
 
 function render(d) {

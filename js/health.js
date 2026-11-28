@@ -67,7 +67,7 @@ function render(h) {
     .map((p) => {
       const stale = Number(p.not_ingested || 0) + Number(p.missing_from_gcs || 0);
       return `<tr>
-        <td>${esc(p.display_name)}</td>
+        <td><a class="hud-link-inline" href="#/matter/${esc(p.id)}">${esc(p.display_name)}</a></td>
         <td class="num">${num(p.total_files)}</td>
         <td class="num ${Number(p.missing_from_gcs) ? 'text-danger' : ''}">${num(p.missing_from_gcs)}</td>
         <td class="num">${num(p.not_ingested)}</td>
