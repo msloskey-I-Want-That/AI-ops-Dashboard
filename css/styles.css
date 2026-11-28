@@ -8,8 +8,8 @@
   --text-primary: #f2f2f0;
   --text-secondary: rgba(242, 242, 240, 0.64);
   --text-muted: rgba(242, 242, 240, 0.38);
-  --accent-lime: #c3f53a;
-  --accent-lime-soft: rgba(195, 245, 58, 0.16);
+  --accent-lime: #5ee7ff;
+  --accent-lime-soft: rgba(94, 231, 255, 0.16);
   --accent-orange: #ff9552;
   --accent-orange-soft: rgba(255, 149, 82, 0.16);
   --danger: #ff6b6a;
@@ -17,7 +17,7 @@
   --stage-missing: #ff6b6a;
   --stage-not-ingested: #ff9552;
   --stage-not-tested: #ffd166;
-  --stage-tested: #c3f53a;
+  --stage-tested: #5ee7ff;
   --radius-lg: 22px;
   --radius-md: 16px;
   --radius-sm: 11px;
@@ -57,7 +57,7 @@ body {
   filter: blur(120px);
   opacity: 0.5;
 }
-.blob-lime { width: 46vw; height: 46vw; top: -14vw; left: -8vw; background: radial-gradient(circle, #c3f53a, transparent 70%); }
+.blob-lime { width: 46vw; height: 46vw; top: -14vw; left: -8vw; background: radial-gradient(circle, #5ee7ff, transparent 70%); }
 .blob-orange { width: 42vw; height: 42vw; bottom: -16vw; right: -10vw; background: radial-gradient(circle, #ff9552, transparent 70%); opacity: 0.4; }
 .blob-cool { width: 38vw; height: 38vw; top: 30%; right: 15%; background: radial-gradient(circle, #6a7cff, transparent 70%); opacity: 0.22; }
 
@@ -101,10 +101,10 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
 .btn:hover:not(:disabled) { background: var(--glass-fill-strong); border-color: var(--glass-border-strong); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 .btn-primary {
-  background: linear-gradient(180deg, rgba(195, 245, 58, 0.95), rgba(168, 214, 43, 0.95));
-  border-color: rgba(195, 245, 58, 0.6);
+  background: linear-gradient(180deg, rgba(94, 231, 255, 0.95), rgba(77, 141, 255, 0.95));
+  border-color: rgba(94, 231, 255, 0.6);
   color: #10130a;
-  box-shadow: 0 8px 20px -6px rgba(195, 245, 58, 0.45), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  box-shadow: 0 8px 20px -6px rgba(94, 231, 255, 0.45), 0 1px 0 rgba(255, 255, 255, 0.35) inset;
 }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 .btn-secondary { background: var(--glass-fill-strong); }
@@ -209,10 +209,10 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
 .nav-item:hover:not(:disabled) { background: var(--glass-fill-strong); color: var(--text-primary); }
 .nav-item.is-active {
   background: var(--accent-lime-soft);
-  border-color: rgba(195, 245, 58, 0.28);
+  border-color: rgba(94, 231, 255, 0.28);
   color: var(--text-primary);
 }
-.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-lime); flex-shrink: 0; box-shadow: 0 0 8px rgba(195, 245, 58, 0.7); }
+.nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-lime); flex-shrink: 0; box-shadow: 0 0 8px rgba(94, 231, 255, 0.7); }
 .nav-dot-muted { background: var(--text-muted); box-shadow: none; }
 .nav-badge {
   margin-left: auto;
@@ -259,12 +259,12 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
 }
 .project-chip:hover { color: var(--text-primary); border-color: var(--glass-border-strong); background: var(--glass-fill-strong); }
 .project-chip.is-active {
-  background: linear-gradient(180deg, rgba(195, 245, 58, 0.95), rgba(168, 214, 43, 0.95));
-  border-color: rgba(195, 245, 58, 0.6);
+  background: linear-gradient(180deg, rgba(94, 231, 255, 0.95), rgba(77, 141, 255, 0.95));
+  border-color: rgba(94, 231, 255, 0.6);
   color: #10130a;
-  box-shadow: 0 6px 16px -6px rgba(195, 245, 58, 0.45);
+  box-shadow: 0 6px 16px -6px rgba(94, 231, 255, 0.45);
 }
-.project-chip.is-complete:not(.is-active) { border-color: rgba(195, 245, 58, 0.45); }
+.project-chip.is-complete:not(.is-active) { border-color: rgba(94, 231, 255, 0.45); }
 .chip-check { color: var(--accent-lime); font-weight: 700; }
 .project-chip.is-active .chip-check { color: #10130a; }
 
@@ -275,12 +275,12 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
   font-weight: 600;
   color: var(--accent-lime);
   background: var(--accent-lime-soft);
-  border: 1px solid rgba(195, 245, 58, 0.4);
+  border: 1px solid rgba(94, 231, 255, 0.4);
   border-radius: 999px;
   padding: 3px 10px;
   vertical-align: middle;
 }
-.btn.is-marked-complete { border-color: rgba(195, 245, 58, 0.5); color: var(--accent-lime); }
+.btn.is-marked-complete { border-color: rgba(94, 231, 255, 0.5); color: var(--accent-lime); }
 
 /* ---------- Project panel ---------- */
 .project-panel {
@@ -310,7 +310,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
   gap: 12px;
 }
 .sync-status.is-error { border-color: rgba(255, 107, 106, 0.4); background: var(--danger-soft); color: var(--danger); }
-.sync-status.is-success { border-color: rgba(195, 245, 58, 0.4); background: var(--accent-lime-soft); color: var(--accent-lime); }
+.sync-status.is-success { border-color: rgba(94, 231, 255, 0.4); background: var(--accent-lime-soft); color: var(--accent-lime); }
 
 .stat-row { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
 .stat {
@@ -354,7 +354,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
   justify-content: space-between;
   gap: 12px;
   background: var(--accent-lime-soft);
-  border: 1px solid rgba(195, 245, 58, 0.35);
+  border: 1px solid rgba(94, 231, 255, 0.35);
   border-radius: var(--radius-md);
   padding: 10px 16px;
   margin-bottom: 14px;
@@ -403,7 +403,7 @@ input[type="checkbox"].row-check, #check-all {
 
 .pipeline { display: flex; align-items: center; gap: 3px; }
 .pipe-seg { width: 20px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
-.pipe-seg.is-on { background: var(--accent-lime); box-shadow: 0 0 6px rgba(195, 245, 58, 0.5); }
+.pipe-seg.is-on { background: var(--accent-lime); box-shadow: 0 0 6px rgba(94, 231, 255, 0.5); }
 .pipe-seg.is-gap { background: var(--accent-orange); box-shadow: 0 0 6px rgba(255, 149, 82, 0.5); }
 
 .status-pill {
@@ -430,7 +430,7 @@ input[type="checkbox"].row-check, #check-all {
   transition: all 0.15s var(--ease-glass);
 }
 .status-toggle:hover:not(:disabled) { background: var(--glass-fill-strong); }
-.status-toggle.is-on { border-color: rgba(195, 245, 58, 0.4); background: var(--accent-lime-soft); color: var(--accent-lime); }
+.status-toggle.is-on { border-color: rgba(94, 231, 255, 0.4); background: var(--accent-lime-soft); color: var(--accent-lime); }
 .status-toggle-check { width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid currentColor; flex-shrink: 0; position: relative; }
 .status-toggle.is-on .status-toggle-check::after {
   content: '';
@@ -662,7 +662,7 @@ input[type="checkbox"].row-check, #check-all {
 }
 .approval-card.is-highlighted {
   border-color: var(--accent-lime);
-  box-shadow: 0 0 20px rgba(195, 245, 58, 0.2);
+  box-shadow: 0 0 20px rgba(94, 231, 255, 0.2);
 }
 
 .approval-card-header {
@@ -705,7 +705,7 @@ input[type="checkbox"].row-check, #check-all {
 .badge-lime {
   background: var(--accent-lime-soft);
   color: var(--accent-lime);
-  border: 1px solid rgba(195, 245, 58, 0.3);
+  border: 1px solid rgba(94, 231, 255, 0.3);
 }
 .badge-orange {
   background: var(--accent-orange-soft);

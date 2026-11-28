@@ -271,7 +271,7 @@ async function renderOverview() {
       { label: 'Missing from GCS', data: sorted.map((r) => Number(r.missing_from_gcs)), backgroundColor: '#ff6b6a', stack: 's' },
       { label: 'Not yet ingested', data: sorted.map((r) => Number(r.not_ingested)), backgroundColor: '#ff9552', stack: 's' },
       { label: 'Ingested, not tested', data: sorted.map((r) => Number(r.not_tested)), backgroundColor: '#ffd166', stack: 's' },
-      { label: 'Fully tested', data: sorted.map((r) => Number(r.fully_tested)), backgroundColor: '#c3f53a', stack: 's' },
+      { label: 'Fully tested', data: sorted.map((r) => Number(r.fully_tested)), backgroundColor: '#5ee7ff', stack: 's' },
     ],
   };
 
@@ -306,7 +306,7 @@ async function renderOverview() {
       {
         label: 'Data volume',
         data: sortedBySize.map((r) => Number(r.total_bytes)),
-        backgroundColor: '#c3f53a',
+        backgroundColor: '#5ee7ff',
       },
     ],
   };

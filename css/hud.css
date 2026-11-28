@@ -219,3 +219,69 @@ a.hud-gauge:active { transform: scale(0.98); }
   .mt-title { font-size: 26px; }
   .matter-ring { margin: 0 auto; }
 }
+
+/* ===== JARVIS blue pass: deep navy, electric blue light, scanlines ===== */
+:root {
+  --bg-base: #030816;
+  --text-primary: #e6f4ff;
+  --text-secondary: rgba(190, 222, 255, 0.68);
+  --text-muted: rgba(150, 195, 245, 0.45);
+  --glass-fill: rgba(70, 150, 255, 0.07);
+  --glass-fill-strong: rgba(80, 160, 255, 0.13);
+  --glass-border: rgba(94, 190, 255, 0.2);
+  --glass-border-strong: rgba(94, 200, 255, 0.36);
+  --glass-highlight: rgba(120, 200, 255, 0.12);
+  --stage-not-ingested: #4d8dff;
+  --stage-not-tested: #7fb4ff;
+  --hud-blue: #3d7bff;
+  --hud-line: rgba(94, 200, 255, 0.4);
+  --shadow-panel: 0 20px 60px -12px rgba(0, 10, 40, 0.7), 0 0 0 1px rgba(94,200,255,0.06) inset;
+  --shadow-panel-sm: 0 10px 30px -10px rgba(0, 10, 40, 0.65), 0 0 0 1px rgba(94,200,255,0.06) inset;
+}
+body {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(30, 100, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(0, 180, 255, 0.16), transparent 70%),
+    #030816;
+  background-attachment: fixed;
+}
+.blob { opacity: 0.5; }
+.blob-lime { background: radial-gradient(circle, #0a8cff, transparent 70%) !important; }
+.blob-orange { background: radial-gradient(circle, #1c3dff, transparent 70%) !important; }
+.blob-cool { background: radial-gradient(circle, #00c8ff, transparent 70%) !important; }
+/* faint scanlines over everything, non-interactive */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(120,200,255,0.035) 0 1px, transparent 1px 3px);
+  mix-blend-mode: screen;
+}
+/* slow sweep line */
+body::before {
+  content: ''; position: fixed; left: 0; right: 0; top: -20%; height: 18%; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(94,231,255,0.05), transparent);
+  animation: hud-sweep 9s linear infinite;
+}
+@keyframes hud-sweep { to { transform: translateY(700%); } }
+
+.sidebar { background: linear-gradient(180deg, rgba(20,70,160,0.22), rgba(5,15,40,0.55)); border-color: rgba(94,200,255,0.2); box-shadow: 0 0 40px -18px rgba(60,150,255,0.5); }
+.glass, .stat, .card, .dialog, dialog { border-color: rgba(94,200,255,0.2); }
+.glass { background: linear-gradient(160deg, rgba(60,150,255,0.10), rgba(20,60,160,0.05) 60%, rgba(255,255,255,0.02)); box-shadow: var(--shadow-panel), 0 0 28px -14px rgba(60,160,255,0.45); }
+.hud-panel { background: linear-gradient(160deg, rgba(60,160,255,0.13), rgba(20,70,180,0.06) 55%, rgba(255,255,255,0.02)); border-color: rgba(94,210,255,0.3); box-shadow: var(--shadow-panel-sm), 0 0 34px -12px rgba(50,150,255,0.55); }
+.hud-gauge { background: linear-gradient(170deg, rgba(60,160,255,0.12), rgba(20,60,160,0.05)); border-color: rgba(94,210,255,0.28); }
+.hud-gauge:hover { box-shadow: 0 0 22px -6px rgba(94,231,255,0.6); }
+.g-track { stroke: rgba(94,170,255,0.14); }
+.ro-value { color: #f2fbff; text-shadow: 0 0 22px rgba(70,170,255,0.75), 0 0 4px rgba(150,230,255,0.6); }
+.today-clock { text-shadow: 0 0 20px rgba(70,170,255,0.7); color: #f2fbff; }
+.today-title, .hud-section-title { text-shadow: 0 0 10px rgba(94,231,255,0.55); }
+.core-dot { filter: drop-shadow(0 0 14px var(--c)); }
+.core-ring { stroke: rgba(94,200,255,0.45); }
+.hud-banner { background: color-mix(in srgb, var(--c) 12%, rgba(20,70,160,0.14)); box-shadow: 0 0 26px -10px var(--c); }
+.hud-row { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 7%, transparent), transparent 60%); }
+.hud-btn { border-color: rgba(94,200,255,0.4); background: rgba(40,120,255,0.14); color: #d8f2ff; }
+.hud-btn:active { box-shadow: 0 0 16px rgba(94,231,255,0.5); }
+.tabbar { background: linear-gradient(180deg, rgba(8,24,60,0.7), rgba(3,10,28,0.92)); border-top: 1px solid rgba(94,210,255,0.35); box-shadow: 0 -8px 30px -10px rgba(50,150,255,0.5); }
+.tab.is-active { color: #5ee7ff; text-shadow: 0 0 10px rgba(94,231,255,0.7); }
+.nav-item.is-active { box-shadow: 0 0 22px -8px rgba(94,231,255,0.6) inset; }
+input, select, textarea { border-color: rgba(94,200,255,0.25); }
+::selection { background: rgba(77,141,255,0.5); }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; display: none; } }
