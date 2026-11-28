@@ -1,0 +1,52 @@
+/* Styles for approvals/held/executions (previously unstyled) + phone layout. */
+.glass-panel {
+  background: var(--glass-fill);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel-sm);
+  padding: 16px 18px;
+}
+.approval-card.glass-panel { padding: 20px 24px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th {
+  text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--glass-border); font-weight: 620;
+}
+.data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.055); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.btn-xs { padding: 4px 10px; font-size: 12px; }
+.text-muted { color: var(--text-muted); }
+.text-danger { color: var(--danger); }
+.glass-loading, .glass-loading-inline { color: var(--text-secondary); font-size: 13px; padding: 14px 4px; }
+.error-msg { color: var(--danger); font-size: 13px; padding: 12px 4px; }
+.approval-files-table-wrapper, .glass-panel > div { overflow-x: auto; }
+
+.push-box { display: flex; flex-direction: column; gap: 4px; }
+.push-note { font-size: 11px; color: var(--text-muted); line-height: 1.4; max-width: 210px; }
+
+@media (max-width: 780px) {
+  .sidebar { flex-wrap: wrap; row-gap: 10px; }
+  .sidebar-top { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+  .brand { padding: 0 4px; }
+  .nav { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+  .nav-item { white-space: nowrap; flex-shrink: 0; }
+  .sidebar-bottom { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+  .user-email { font-size: 11px; }
+  .view-header { flex-direction: column; align-items: stretch; gap: 10px; }
+  .header-actions { flex-wrap: wrap; }
+
+  .approval-card.glass-panel { padding: 16px; }
+  .approval-card-header { flex-direction: column; align-items: stretch; gap: 14px; }
+  .approval-title-row { flex-wrap: wrap; gap: 8px; }
+  .approval-sub-meta { flex-wrap: wrap; }
+  .approval-actions { width: 100%; }
+  .approval-actions .btn { flex: 1; justify-content: center; min-height: 48px; font-size: 15px; }
+  .approval-actions .btn-toggle-files { flex: 0 0 auto; }
+  .data-table { min-width: 560px; }
+  .cell-path { max-width: 200px; }
+  .map-action-row { flex-wrap: wrap; }
+  .kpi-num { font-size: 22px; }
+}
