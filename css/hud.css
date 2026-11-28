@@ -1,8 +1,33 @@
+/* Cyan/blue theme remap for the whole app (loaded after styles.css) */
+:root {
+  --bg-base: #060a14;
+  --accent-lime: #5ee7ff;
+  --accent-lime-soft: rgba(94, 231, 255, 0.16);
+  --accent-orange: #4d8dff;
+  --accent-orange-soft: rgba(77, 141, 255, 0.18);
+  --glass-border: rgba(150, 215, 255, 0.13);
+  --glass-border-strong: rgba(150, 215, 255, 0.22);
+}
+.blob-lime { background: radial-gradient(circle, #18c7ee, transparent 70%) !important; }
+.blob-orange { background: radial-gradient(circle, #3a63ff, transparent 70%) !important; }
+.blob-cool { background: radial-gradient(circle, #6a4dff, transparent 70%) !important; }
+.blob { opacity: 0.42; }
+.bg-ambient::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(94,231,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94,231,255,0.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(ellipse at 30% 10%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 30% 10%, #000 0%, transparent 70%);
+}
+
 /* HUD look for the Today screen + phone tab bar. Frosted glass base, cyan chrome, status colors only for status. */
 :root {
   --hud-cyan: #5ee7ff;
   --hud-cyan-soft: rgba(94, 231, 255, 0.14);
-  --hud-ok: #5dffb0;
+  --hud-ok: #4fe6ff;
+  --hud-blue: #4d8dff;
   --hud-warn: #ffc46b;
   --hud-bad: #ff6b6a;
   --hud-line: rgba(94, 231, 255, 0.28);
@@ -27,9 +52,9 @@
 .hud-banner.hud-bad .hud-banner-dot { animation-duration: 0.9s; }
 
 .hud-panel {
-  position: relative; background: var(--glass-fill);
+  position: relative; background: linear-gradient(160deg, rgba(94,231,255,0.07), rgba(77,141,255,0.03) 55%, rgba(255,255,255,0.03));
   backdrop-filter: blur(28px) saturate(170%); -webkit-backdrop-filter: blur(28px) saturate(170%);
-  border: 1px solid var(--glass-border); border-radius: var(--radius-md); box-shadow: var(--shadow-panel-sm);
+  border: 1px solid rgba(94,231,255,0.18); border-radius: var(--radius-md); box-shadow: var(--shadow-panel-sm), 0 0 24px -12px rgba(94,231,255,0.35);
 }
 /* corner brackets */
 .hud-panel::before, .hud-panel::after {
@@ -58,7 +83,7 @@
 .hud-readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .hud-readout { padding: 16px 16px 14px; display: flex; flex-direction: column; justify-content: center; }
 .ro-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); font-weight: 650; }
-.ro-value { font-size: 38px; font-weight: 700; margin-top: 6px; letter-spacing: -0.03em; }
+.ro-value { font-size: 38px; font-weight: 700; margin-top: 6px; letter-spacing: -0.03em; color: #eafcff; text-shadow: 0 0 18px rgba(94,231,255,0.45); }
 .ro-value.is-warn { color: var(--hud-warn); text-shadow: 0 0 14px rgba(255,196,107,0.4); }
 .ro-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; }
 
@@ -149,3 +174,10 @@
   .tab .tab-badge { position: absolute; top: 3px; right: calc(50% - 20px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--hud-warn); color: #231600; font-size: 10px; font-weight: 800; display: none; align-items: center; justify-content: center; }
   .tab .tab-badge.is-on { display: flex; }
 }
+
+.hud-gauge.hud-ok .g-fill { stroke: url(#hudGrad); filter: drop-shadow(0 0 6px rgba(94,231,255,0.6)); }
+.hud-gauge { background: linear-gradient(170deg, rgba(94,231,255,0.06), rgba(255,255,255,0.025)); border-color: rgba(94,231,255,0.16); }
+.hud-section-title::after { background: linear-gradient(90deg, var(--hud-cyan), var(--hud-blue) 40%, transparent); opacity: 0.55; }
+.hud-btn-go { border-color: rgba(94,231,255,0.6); background: rgba(94,231,255,0.14); color: #bff4ff; }
+.hud-btn-go.is-armed { background: linear-gradient(90deg, #5ee7ff, #4d8dff); color: #031425; box-shadow: 0 0 20px rgba(94,231,255,0.5); }
+.tab.is-active { box-shadow: 0 0 18px -4px rgba(94,231,255,0.5) inset; }

@@ -163,6 +163,7 @@ function render(d) {
     : '<div class="hud-empty">No batches finished in the last 24 hours.</div>';
 
   el('today-body').innerHTML = `
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hudGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ee7ff"/><stop offset="1" stop-color="#4d8dff"/></linearGradient></defs></svg>
     <div class="hud-banner hud-${status.key}"><span class="hud-banner-dot"></span>${status.text}</div>
 
     <div class="hud-hero">
