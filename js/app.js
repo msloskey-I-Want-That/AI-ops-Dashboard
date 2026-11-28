@@ -1,5 +1,6 @@
 import { initApprovalsView } from './approvals.js';
 import { initHealthView, stopHealthView } from './health.js';
+import { initTodayView, stopTodayView } from './today.js';
 import { supabase } from './supabase-client.js';
 import { signInWithGoogle, signOut, getSession, onAuthChange, getCachedGoogleToken, clearGoogleToken } from './auth.js';
 import {
@@ -150,7 +151,7 @@ async function bootApp() {
   if (window.location.hash.startsWith('#/approvals') || window.location.hash === '#approvals' || window.location.hash.startsWith('#/health')) {
     handleRoute();
   } else {
-    await renderOverview();
+    initTodayView(state.session?.user?.email);
   }
 }
 
@@ -170,6 +171,11 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
     if (view === 'approvals') initApprovalsView(state.projects, state.session?.user?.email);
     if (view === 'health') initHealthView();
     else stopHealthView();
+    if (view === 'today') initTodayView(state.session?.user?.email);
+    else stopTodayView();
+    syncTabbar(view);
+    document.body.classList.remove('nav-open');
+    window.scrollTo(0, 0);
   });
 });
 
@@ -1831,4 +1837,32 @@ function handleRoute() {
   }
 }
 window.addEventListener('hashchange', handleRoute);
+
+// ---------------- Phone tab bar ----------------
+function syncTabbar(view) {
+  document.querySelectorAll('#tabbar .tab').forEach((tb) => tb.classList.toggle('is-active', tb.dataset.go === view));
+}
+document.querySelectorAll('#tabbar .tab').forEach((tb) => {
+  tb.addEventListener('click', () => {
+    const go = tb.dataset.go;
+    if (go === 'more') {
+      document.body.classList.toggle('nav-open');
+      return;
+    }
+    document.querySelector(`.nav-item[data-view="${go}"]`)?.click();
+  });
+});
+el('btn-refresh-today')?.addEventListener('click', () => initTodayView(state.session?.user?.email));
+async function updateApproveBadge() {
+  try {
+    const { count } = await supabase.from('ingest_batches').select('id', { count: 'exact', head: true }).eq('status', 'pending_approval');
+    const b = el('tab-badge-approve');
+    if (b) {
+      b.textContent = count || '';
+      b.classList.toggle('is-on', !!count);
+    }
+  } catch (_) {}
+}
+setInterval(() => state.session && updateApproveBadge(), 60000);
+setTimeout(() => state.session && updateApproveBadge(), 3000);
 el('btn-refresh-health')?.addEventListener('click', () => initHealthView());

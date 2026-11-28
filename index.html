@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
 <link rel="stylesheet" href="css/extras.css" />
+<link rel="stylesheet" href="css/hud.css" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="AI Ops" />
@@ -59,7 +60,10 @@
           <span>AI Ops</span>
         </div>
         <nav class="nav">
-          <button class="nav-item is-active" data-view="overview">
+          <button class="nav-item is-active" data-view="today">
+            <span class="nav-dot"></span> Today
+          </button>
+          <button class="nav-item" data-view="overview">
             <span class="nav-dot"></span> Overview
           </button>
           <button class="nav-item" data-view="ingestion">
@@ -97,7 +101,20 @@
 
     <main class="content">
       <!-- Overview view -->
-      <section id="view-overview" class="view">
+      <!-- Today (HUD home) -->
+      <section id="view-today" class="view">
+        <div class="today-head">
+          <div>
+            <div class="today-title">AI OPS · COMMAND</div>
+            <div class="today-clock" id="today-clock">—</div>
+            <div class="today-date" id="today-date"></div>
+          </div>
+          <button id="btn-refresh-today" class="btn btn-secondary">Refresh</button>
+        </div>
+        <div id="today-body"><div class="glass-loading">Loading…</div></div>
+      </section>
+
+      <section id="view-overview" class="view" hidden>
         <header class="view-header">
           <div>
             <h1>Overview</h1>
@@ -339,6 +356,14 @@
         <header class="view-header"><div><h1>SOP Compliance</h1><p class="view-sub">Coming soon.</p></div></header>
       </section>
     </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="Main">
+      <button class="tab is-active" data-go="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8.2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></svg>Today</button>
+      <button class="tab" data-go="approvals"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Approve<span class="tab-badge" id="tab-badge-approve"></span></button>
+      <button class="tab" data-go="health"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Health</button>
+      <button class="tab" data-go="overview"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Charts</button>
+      <button class="tab" data-go="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>More</button>
+    </nav>
   </div>
 
   <!-- Add / edit project dialog -->
