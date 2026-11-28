@@ -75,6 +75,7 @@ function render(h) {
         <td class="num">${num(p.led_ingested)}</td>
         <td class="num ${p.check_error ? 'text-danger' : ''}">${p.matter_checked_at ? num(p.sources_total) : '—'}</td>
         <td class="num ${Number(p.needs_ocr) ? 'text-danger' : ''}">${p.matter_checked_at ? num(p.needs_ocr) : '—'}</td>
+        <td class="num">${p.matter_checked_at ? num(Number(p.stored_unparsed || 0) + Number(p.unprocessable || 0)) : '—'}</td>
         <td>${p.matter_checked_at ? agoFrom(p.matter_checked_at, now) : 'not reported yet'}</td>
         <td>${agoFrom(p.last_done, now)}</td>
       </tr>`;
@@ -108,8 +109,8 @@ function render(h) {
       <h2>By matter</h2>
       <div class="glass-panel">
         <table class="data-table">
-          <thead><tr><th>Matter</th><th class="num">Files tracked</th><th class="num">Missing from GCS</th><th class="num">Not ingested</th><th class="num">Awaiting approval</th><th class="num">Ingested via runner</th><th class="num">In matter DB</th><th class="num">Needs OCR</th><th>Matter checked</th><th>Last batch done</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="10" class="text-muted">No matters.</td></tr>'}</tbody>
+          <thead><tr><th>Matter</th><th class="num">Files tracked</th><th class="num">Missing from GCS</th><th class="num">Not ingested</th><th class="num">Awaiting approval</th><th class="num">Ingested via runner</th><th class="num">In matter DB</th><th class="num">Needs OCR</th><th class="num">Stored, unreadable</th><th>Matter checked</th><th>Last batch done</th></tr></thead>
+          <tbody>${rows || '<tr><td colspan="11" class="text-muted">No matters.</td></tr>'}</tbody>
         </table>
       </div>
       <p class="health-foot">Tracker counts refreshed ${cacheAge == null ? 'never' : ago(cacheAge)} (updates every 5 minutes).${h.unmapped_ledger_files ? ` ${num(h.unmapped_ledger_files)} files are in folders not yet mapped to a matter.` : ''}</p>
