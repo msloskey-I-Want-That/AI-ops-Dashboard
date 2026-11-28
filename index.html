@@ -74,6 +74,9 @@
           <button class="nav-item" data-view="approvals">
             <span class="nav-dot"></span> Approvals
           </button>
+          <button class="nav-item" data-view="health">
+            <span class="nav-dot"></span> Health
+          </button>
           <button class="nav-item" data-view="accounts" disabled>
             <span class="nav-dot nav-dot-muted"></span> Accounts &amp; Budget
             <span class="nav-badge">soon</span>
@@ -314,6 +317,18 @@
             <div id="approvals-executions-list"></div>
           </div>
         </div>
+      </section>
+
+      <!-- Health view -->
+      <section id="view-health" class="view" hidden>
+        <header class="view-header">
+          <div>
+            <h1>Health</h1>
+            <p class="view-sub">Is the runner alive, and does anything need you? Refreshes every 30 seconds while open.</p>
+          </div>
+          <button id="btn-refresh-health" class="btn btn-secondary">Refresh</button>
+        </header>
+        <div id="health-body"><div class="glass-loading">Loading…</div></div>
       </section>
 
       <!-- placeholder views for future modules -->

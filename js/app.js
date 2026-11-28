@@ -1,4 +1,5 @@
 import { initApprovalsView } from './approvals.js';
+import { initHealthView, stopHealthView } from './health.js';
 import { supabase } from './supabase-client.js';
 import { signInWithGoogle, signOut, getSession, onAuthChange, getCachedGoogleToken, clearGoogleToken } from './auth.js';
 import {
@@ -146,7 +147,7 @@ function renderAuthState() {
 
 async function bootApp() {
   await refreshProjects();
-  if (window.location.hash.startsWith('#/approvals') || window.location.hash === '#approvals') {
+  if (window.location.hash.startsWith('#/approvals') || window.location.hash === '#approvals' || window.location.hash.startsWith('#/health')) {
     handleRoute();
   } else {
     await renderOverview();
@@ -167,6 +168,8 @@ document.querySelectorAll('.nav-item').forEach((btn) => {
     if (view === 'filetypes') initFiletypesView();
     if (view === 'config') renderConfigTable();
     if (view === 'approvals') initApprovalsView(state.projects, state.session?.user?.email);
+    if (view === 'health') initHealthView();
+    else stopHealthView();
   });
 });
 
@@ -1813,6 +1816,11 @@ el('btn-refresh-approvals')?.addEventListener('click', () => {
 
 function handleRoute() {
   const hash = window.location.hash;
+  if (hash.startsWith('#/health')) {
+    const hb = document.querySelector('.nav-item[data-view="health"]');
+    if (hb && !hb.classList.contains('is-active')) hb.click();
+    return;
+  }
   if (hash.startsWith('#/approvals') || hash === '#approvals') {
     const btn = document.querySelector('.nav-item[data-view="approvals"]');
     if (btn && !btn.classList.contains('is-active')) {
@@ -1823,3 +1831,4 @@ function handleRoute() {
   }
 }
 window.addEventListener('hashchange', handleRoute);
+el('btn-refresh-health')?.addEventListener('click', () => initHealthView());
