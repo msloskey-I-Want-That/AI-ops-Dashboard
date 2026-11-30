@@ -32,7 +32,12 @@ function ago(sec) {
 }
 const agoIso = (iso) => (iso ? ago(Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))) : '—');
 
-const GOOGLE_AUTH_ERR = /invalid_grant|token refresh|google session|session.*expired/i;
+// The runner (PC host) refresh token died: reconnecting Google in the browser does NOT fix it,
+// the runner itself has to be re-authorized once on its PC.
+const RUNNER_AUTH_ERR = /invalid_grant|token refresh/i;
+const RUNNER_AUTH_MSG = 'The runner needs re-authorizing: its Google login on the PC expired. Re-authorize it on the runner PC, then retry. Reconnecting Google here will not fix it. If you already copied the files yourself, just Acknowledge.';
+// The dashboard's own browser session expired: Reconnect fixes that.
+const GOOGLE_AUTH_ERR = /google session|session.*expired/i;
 const GOOGLE_AUTH_MSG = 'Google login expired. Reconnect, then retry. If you already copied the files yourself, just Acknowledge.';
 
 // ---------- data ----------
@@ -144,7 +149,9 @@ function render(d) {
     .slice(0, 5)
     .map((a) => {
       const canAck = (a.kind === 'failed' || a.kind === 'stalled') && a.batch_id;
-      const authErr = (a.kind === 'failed' || a.kind === 'stalled') && GOOGLE_AUTH_ERR.test(a.detail || '');
+      const failedKind = a.kind === 'failed' || a.kind === 'stalled';
+      const runnerAuth = failedKind && RUNNER_AUTH_ERR.test(a.detail || '');
+      const authErr = failedKind && !runnerAuth && GOOGLE_AUTH_ERR.test(a.detail || '');
       const actions = [
         authErr ? '<button class="hud-btn hud-btn-go" data-reconnect="1">Reconnect Google</button>' : '',
         canAck ? `<button class="hud-btn" data-ack="${esc(a.batch_id)}">Acknowledge</button>` : '',
@@ -155,6 +162,7 @@ function render(d) {
       <div class="hud-row-main">
         <div class="hud-row-title">${esc(a.project)} · ${esc(a.title)}</div>
         <div class="hud-row-sub">${esc(a.detail)}</div>
+        ${runnerAuth ? `<div class="hud-row-sub">${esc(RUNNER_AUTH_MSG)}</div>` : ''}
         ${authErr ? `<div class="hud-row-sub">${esc(GOOGLE_AUTH_MSG)}</div>` : ''}
       </div>
       ${actions ? `<div class="hud-row-actions">${actions}</div>` : ''}
