@@ -1,5 +1,6 @@
 import { supabase } from './supabase-client.js';
 import { setBatchStatus } from './approvals.js';
+import { signInWithGoogle } from './auth.js';
 
 const el = (id) => document.getElementById(id);
 const esc = (s) => (s == null ? '' : String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
@@ -30,6 +31,9 @@ function ago(sec) {
   return `${Math.floor(sec / 86400)}d ago`;
 }
 const agoIso = (iso) => (iso ? ago(Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))) : '—');
+
+const GOOGLE_AUTH_ERR = /invalid_grant|token refresh|google session|session.*expired/i;
+const GOOGLE_AUTH_MSG = 'Google login expired. Reconnect, then retry. If you already copied the files yourself, just Acknowledge.';
 
 // ---------- data ----------
 async function fetchAll() {
@@ -138,15 +142,24 @@ function render(d) {
 
   const attHtml = att
     .slice(0, 5)
-    .map(
-      (a) => `
+    .map((a) => {
+      const canAck = (a.kind === 'failed' || a.kind === 'stalled') && a.batch_id;
+      const authErr = (a.kind === 'failed' || a.kind === 'stalled') && GOOGLE_AUTH_ERR.test(a.detail || '');
+      const actions = [
+        authErr ? '<button class="hud-btn hud-btn-go" data-reconnect="1">Reconnect Google</button>' : '',
+        canAck ? `<button class="hud-btn" data-ack="${esc(a.batch_id)}">Acknowledge</button>` : '',
+        a.kind === 'held' && a.batch_id ? `<a class="hud-btn hud-btn-ghost" href="#/approvals?batch=${esc(a.batch_id)}">Open</a>` : '',
+      ].join('');
+      return `
     <div class="hud-row hud-${a.severity === 'bad' ? 'bad' : a.severity === 'warn' ? 'warn' : 'info'}">
       <div class="hud-row-main">
         <div class="hud-row-title">${esc(a.project)} · ${esc(a.title)}</div>
         <div class="hud-row-sub">${esc(a.detail)}</div>
+        ${authErr ? `<div class="hud-row-sub">${esc(GOOGLE_AUTH_MSG)}</div>` : ''}
       </div>
-    </div>`
-    )
+      ${actions ? `<div class="hud-row-actions">${actions}</div>` : ''}
+    </div>`;
+    })
     .join('');
 
   const clean = pending.filter((b) => b.project_id && b.kind !== 'unprovisioned' && b.kind !== 'unrouted');
@@ -204,6 +217,36 @@ function render(d) {
   document.querySelectorAll('#today-body [data-count]').forEach((n) => countUp(n, Number(n.dataset.count)));
   bindActions();
   bindBulk(clean);
+  bindHealthFixes();
+}
+
+// Acknowledge failed/stalled batches (same RPC as the Health view) and reconnect Google.
+function bindHealthFixes() {
+  document.querySelectorAll('#today-body [data-ack]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      b.textContent = '…';
+      const { error } = await supabase.rpc('ack_health_item', { p_batch_id: b.dataset.ack });
+      if (error) {
+        b.disabled = false;
+        b.textContent = 'Failed';
+        return;
+      }
+      load();
+    })
+  );
+  document.querySelectorAll('#today-body [data-reconnect]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      b.textContent = 'Opening Google…';
+      try {
+        await signInWithGoogle();
+      } catch {
+        b.disabled = false;
+        b.textContent = 'Failed';
+      }
+    })
+  );
 }
 
 function countUp(node, to) {
