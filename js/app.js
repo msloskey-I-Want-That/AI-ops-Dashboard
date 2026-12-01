@@ -44,7 +44,7 @@ let state = {
 const FILTER_LABELS = {
   missingFromGcs: 'in Drive, missing from GCS',
   notIngested: 'in GCS, not ingested',
-  notTested: 'ingested, not tested',
+  notTested: 'ingested, not yet verified or tested',
   newSinceSync: 'new in Drive since last sync',
 };
 
@@ -233,7 +233,7 @@ async function renderOverview() {
   kpiRow.innerHTML =
     kpi('Files tracked', totals.total.toLocaleString()) +
     kpi('Total data volume', formatBytes(totals.bytes)) +
-    kpi('Fully tested', totals.tested.toLocaleString(), 'var(--stage-tested)') +
+    kpi('Verified / tested', totals.tested.toLocaleString(), 'var(--stage-tested)') +
     kpi('Queued for ingestion', totals.notIngested.toLocaleString(), 'var(--stage-not-ingested)') +
     kpi('Needs Drive → GCS copy', totals.missing.toLocaleString(), 'var(--stage-missing)');
 
@@ -272,8 +272,8 @@ async function renderOverview() {
     datasets: [
       { label: 'Missing from GCS', data: sorted.map((r) => Number(r.missing_from_gcs)), backgroundColor: '#ff6b6a', stack: 's' },
       { label: 'Not yet ingested', data: sorted.map((r) => Number(r.not_ingested)), backgroundColor: '#ff9552', stack: 's' },
-      { label: 'Ingested, not tested', data: sorted.map((r) => Number(r.not_tested)), backgroundColor: '#ffd166', stack: 's' },
-      { label: 'Fully tested', data: sorted.map((r) => Number(r.fully_tested)), backgroundColor: '#5ee7ff', stack: 's' },
+      { label: 'Ingested, not yet verified', data: sorted.map((r) => Number(r.not_tested)), backgroundColor: '#ffd166', stack: 's' },
+      { label: 'Verified / tested', data: sorted.map((r) => Number(r.fully_tested)), backgroundColor: '#5ee7ff', stack: 's' },
     ],
   };
 
@@ -399,7 +399,7 @@ function isProjectComplete(progress) {
   if (progress.manually_completed_at) return true;
   if (Number(progress.total_files) === 0) return false;
   const total = Number(progress.total_files);
-  if (progress.has_verification) return Number(progress.verified_and_tested) === total;
+  // fully_tested counts files that are tested by a person OR verified by the runner
   return Number(progress.fully_tested) === total;
 }
 
@@ -1074,7 +1074,7 @@ function renderFiletypesTable() {
       <td>${pillHtml(inDrive, inDrive ? 'seen' : 'missing', inDrive ? formatDate(file.drive_created_time) : '', inDrive && file.drive_modified_time ? `Modified ${formatDate(file.drive_modified_time)}` : '')}</td>
       <td>${pillHtml(inGcs, inGcs ? 'seen' : 'missing', inGcs ? formatDate(file.gcs_last_seen_at) : '')}</td>
       <td>${pillHtml(ingested, ingested ? 'yes' : 'no', ingested ? formatDate(file.ingested_at) : '')}</td>
-      <td>${pillHtml(tested, tested ? 'yes' : 'no', tested ? formatDate(file.tested_at) : '')}</td>
+      <td>${pillHtml(tested, tested ? 'yes' : 'no', tested ? formatDate(file.tested_at || file.verified_ingested_at) : '')}</td>
     `;
     tbody.appendChild(tr);
   }

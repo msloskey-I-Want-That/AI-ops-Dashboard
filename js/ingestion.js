@@ -276,7 +276,8 @@ export function fileStage(file) {
   const inDrive = !!file.drive_last_seen_at;
   const inGcs = !!file.gcs_last_seen_at;
   const ingested = !!file.ingested_at;
-  const tested = !!file.tested_at;
+  // checked = a person tested it, or the runner verified it against the case database
+  const tested = !!(file.tested_at || file.verified_ingested_at);
   return { inDrive, inGcs, ingested, tested };
 }
 
