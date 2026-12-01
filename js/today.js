@@ -64,8 +64,12 @@ async function fetchAll() {
 // ---------- pieces ----------
 function runnerState(r) {
   if (!r || r.age_sec == null) return { key: 'warn', label: 'NO SIGNAL', sub: 'Runner has not reported yet' };
-  if (r.age_sec > 600) return { key: 'bad', label: 'OFFLINE', sub: `Silent for ${ago(r.age_sec).replace(' ago', '')}` };
-  return { key: 'ok', label: 'ONLINE', sub: `${r.host || 'runner'} · v${r.version || '?'} · ${ago(r.age_sec)}` };
+  const who = `${r.host || 'runner'} · v${r.version || '?'}`;
+  // Working: a batch is running and still heartbeating. Normal, not a problem.
+  if (r.state === 'working') return { key: 'ok', label: 'WORKING', sub: `${r.working_on || 'Running a batch'} · ${who}` };
+  if (r.state === 'idle') return { key: 'ok', label: 'ONLINE', sub: `${who} · ${ago(r.age_sec)}` };
+  if (r.age_sec > 600) return { key: 'bad', label: 'NOT RESPONDING', sub: `No activity for ${ago(r.age_sec).replace(' ago', '')}` };
+  return { key: 'ok', label: 'ONLINE', sub: `${who} · ${ago(r.age_sec)}` };
 }
 
 function core(state) {
@@ -116,7 +120,7 @@ function render(d) {
   const held = att.filter((a) => a.kind === 'held').length;
 
   let status = { key: 'ok', text: 'ALL SYSTEMS NOMINAL' };
-  if (rs.key === 'bad' || bad.length) status = { key: 'bad', text: rs.key === 'bad' ? 'RUNNER OFFLINE' : `${bad.length} ISSUE${bad.length > 1 ? 'S NEED' : ' NEEDS'} ATTENTION` };
+  if (rs.key === 'bad' || bad.length) status = { key: 'bad', text: rs.key === 'bad' ? 'RUNNER NOT RESPONDING' : `${bad.length} ISSUE${bad.length > 1 ? 'S NEED' : ' NEEDS'} ATTENTION` };
   else if (pending.length || warn.length || rs.key === 'warn') status = { key: 'warn', text: pending.length ? `${pending.length} BATCH${pending.length > 1 ? 'ES' : ''} AWAITING YOUR APPROVAL` : 'ATTENTION ADVISED' };
 
   const done24 = recent.filter((b) => b.status === 'done');
