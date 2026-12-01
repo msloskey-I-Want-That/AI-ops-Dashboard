@@ -74,7 +74,7 @@ function runnerState(r) {
 
 function core(state) {
   return `
-  <div class="hud-core hud-${state.key}" aria-label="Runner ${state.label}">
+  <div class="hud-core hud-${state.key}${state.label === 'WORKING' ? ' is-working' : ''}" aria-label="Runner ${state.label}">
     <svg viewBox="0 0 160 160" width="100%" height="100%">
       <circle class="core-ring r3" cx="80" cy="80" r="74" />
       <circle class="core-ring r2" cx="80" cy="80" r="58" />
@@ -83,6 +83,7 @@ function core(state) {
         <path d="M80 14 A66 66 0 0 1 146 80" /><path d="M80 146 A66 66 0 0 1 14 80" />
       </g>
       <g class="core-cross"><path d="M80 2v10M80 148v10M2 80h10M148 80h10" /></g>
+      <line class="core-scan" x1="38" y1="80" x2="122" y2="80" />
       <circle class="core-pulse" cx="80" cy="80" r="30" />
       <circle class="core-dot" cx="80" cy="80" r="22" />
     </svg>

@@ -314,3 +314,13 @@ input, select, textarea { border-color: rgba(94,200,255,0.25); }
 @keyframes hud-pulse-soft { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 .b-core { transform-origin: 100px 100px; }
 @media (prefers-reduced-motion: reduce) { .boot { display: none; } .core-reticle { animation: none; } }
+
+/* Runner WORKING: faster rotors, a data-stream scan across the core, and a quicker pulse */
+.hud-core.is-working .core-ring.r2 { animation-duration: 8s; }
+.hud-core.is-working .core-ticks { animation-duration: 20s; }
+.hud-core.is-working .core-reticle { animation-duration: 3.2s; }
+.hud-core.is-working .core-pulse { animation-duration: 1.2s; }
+.hud-core.is-working .core-scan { opacity: 1; animation: hud-scan 1.8s ease-in-out infinite; }
+.core-scan { opacity: 0; stroke: #5ee7ff; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(94,231,255,0.9)); }
+@keyframes hud-scan { 0% { transform: translateY(-58px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(58px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hud-core.is-working .core-scan, .hud-core.is-working .core-ring.r2, .hud-core.is-working .core-ticks, .hud-core.is-working .core-reticle, .hud-core.is-working .core-pulse { animation: none; } }
