@@ -81,6 +81,14 @@ export async function setBatchStatus(batchId, status, userEmail) {
   return data;
 }
 
+// Deny: the batch and its still-pending files become 'ignored' — it never runs and the watcher
+// does not re-batch those files. Nothing is deleted from Drive, GCS or any matter DB.
+export async function denyBatch(batchId, reason) {
+  const { data, error } = await supabase.rpc('deny_ingest_batch', { p_batch: batchId, p_reason: reason || null });
+  if (error) throw error;
+  return data;
+}
+
 export async function loadHeldItems() {
   const [unprovRes, unroutedRes] = await Promise.all([
     supabase
@@ -244,6 +252,7 @@ async function renderPendingBatchesUI(userEmail) {
                       <button class="btn btn-sm btn-primary btn-approve" data-batch="${b.id}">Approve</button>
                     `
                 }
+                <button class="btn btn-sm btn-danger btn-deny" data-batch="${b.id}" title="Never run this batch; its files are marked ignored">Deny</button>
               </div>
             </div>
             <div class="approval-files-container" id="files-container-${b.id}" hidden>
@@ -286,6 +295,27 @@ async function renderPendingBatchesUI(userEmail) {
           alert(`Failed to hold batch: ${err.message || err}`);
           btn.disabled = false;
           btn.textContent = 'Hold';
+        }
+      });
+    });
+
+    container.querySelectorAll('.btn-deny').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.batch;
+        const card = el(`batch-card-${id}`);
+        const title = card?.querySelector('.approval-matter-title')?.textContent || 'this batch';
+        const reason = window.prompt(`Deny the ${title} batch?\n\nIt will never run and its files are marked ignored so they are not picked up again. Nothing is deleted from Drive or GCS.\n\nReason (optional):`);
+        if (reason === null) return;
+        btn.disabled = true;
+        btn.textContent = 'Denying…';
+        try {
+          await denyBatch(id, reason);
+          renderPendingBatchesUI(userEmail);
+          renderRecentExecutionsUI();
+        } catch (err) {
+          alert(`Failed to deny batch: ${err.message || err}`);
+          btn.disabled = false;
+          btn.textContent = 'Deny';
         }
       });
     });

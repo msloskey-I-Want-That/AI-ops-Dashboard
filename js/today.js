@@ -1,5 +1,5 @@
 import { supabase } from './supabase-client.js';
-import { setBatchStatus } from './approvals.js';
+import { setBatchStatus, denyBatch } from './approvals.js';
 import { signInWithGoogle } from './auth.js';
 
 const el = (id) => document.getElementById(id);
@@ -143,6 +143,7 @@ function render(d) {
       <div class="hud-row-actions">
         <button class="hud-btn hud-btn-go" data-act="approve" data-id="${esc(b.id)}">Approve</button>
         <button class="hud-btn" data-act="hold" data-id="${esc(b.id)}">Hold</button>
+        <button class="hud-btn hud-btn-no" data-act="deny" data-id="${esc(b.id)}" title="Never run this batch; files marked ignored">Deny</button>
         <a class="hud-btn hud-btn-ghost" href="#/approvals?batch=${esc(b.id)}">Details</a>
       </div>
     </div>`
@@ -308,14 +309,14 @@ function bindActions() {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.id;
       const act = btn.dataset.act;
-      if (act === 'approve' && btn.dataset.armed !== '1') {
+      if ((act === 'approve' || act === 'deny') && btn.dataset.armed !== '1') {
         btn.dataset.armed = '1';
         btn.textContent = 'Tap to confirm';
         btn.classList.add('is-armed');
         setTimeout(() => {
           if (btn.isConnected && btn.dataset.armed === '1') {
             btn.dataset.armed = '';
-            btn.textContent = 'Approve';
+            btn.textContent = act === 'approve' ? 'Approve' : 'Deny';
             btn.classList.remove('is-armed');
           }
         }, 4000);
@@ -323,9 +324,10 @@ function bindActions() {
       }
       const row = btn.closest('.hud-row');
       row?.querySelectorAll('button').forEach((b) => (b.disabled = true));
-      btn.textContent = act === 'approve' ? 'Approving…' : 'Holding…';
+      btn.textContent = act === 'approve' ? 'Approving…' : act === 'deny' ? 'Denying…' : 'Holding…';
       try {
-        await setBatchStatus(id, act === 'approve' ? 'approved' : 'held', userEmail);
+        if (act === 'deny') await denyBatch(id, 'denied from Today view');
+        else await setBatchStatus(id, act === 'approve' ? 'approved' : 'held', userEmail);
         load();
       } catch (err) {
         btn.textContent = 'Failed';

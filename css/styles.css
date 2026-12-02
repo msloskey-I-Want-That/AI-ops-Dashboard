@@ -108,6 +108,8 @@ input:focus-visible, textarea:focus-visible, button:focus-visible {
 }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 .btn-secondary { background: var(--glass-fill-strong); }
+.btn-danger { background: rgba(255,107,106,0.14); border-color: rgba(255,107,106,0.6); color: #ff8d8c; }
+.btn-danger:hover { background: rgba(255,107,106,0.28); }
 .btn-ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .btn-ghost:hover:not(:disabled) { background: var(--glass-fill); border-color: var(--glass-border); }
 .btn-delete:hover:not(:disabled) { background: var(--danger-soft); border-color: rgba(255, 107, 106, 0.4); color: var(--danger); }
