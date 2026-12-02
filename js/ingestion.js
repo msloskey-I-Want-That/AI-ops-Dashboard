@@ -6,6 +6,7 @@ export async function loadProjects() {
   const { data, error } = await supabase
     .from('ingestion_projects')
     .select('*')
+    .eq('active', true) // retired matters (active = false) keep their rows but leave every list
     .order('display_name', { ascending: true });
   if (error) throw error;
   return data;
