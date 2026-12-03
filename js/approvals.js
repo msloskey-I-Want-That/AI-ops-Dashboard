@@ -89,6 +89,18 @@ export async function denyBatch(batchId, reason) {
   return data;
 }
 
+export async function dismissBatch(batchId) {
+  const { data, error } = await supabase.rpc('dismiss_ingest_batch', { p_batch: batchId });
+  if (error) throw error;
+  return data;
+}
+
+export async function dismissResolvedBatches() {
+  const { data, error } = await supabase.rpc('dismiss_resolved_batches');
+  if (error) throw error;
+  return data;
+}
+
 export async function loadHeldItems() {
   const [unprovRes, unroutedRes] = await Promise.all([
     supabase
@@ -153,13 +165,16 @@ export async function loadRecentExecutions() {
       finished_at,
       result,
       error,
+      health_ack_at,
+      dismissed_at,
       ingestion_projects (
         slug,
         display_name
       )
     `)
     .in('status', ['running', 'done', 'failed', 'stalled'])
-    .order('started_at', { ascending: false })
+    .is('dismissed_at', null)
+    .order('started_at', { ascending: false, nullsFirst: false })
     .limit(20);
 
   if (error) throw error;
@@ -555,12 +570,20 @@ async function renderRecentExecutionsUI() {
 
   try {
     const batches = await loadRecentExecutions();
+    const resolvedCount = batches.filter((b) => b.status === 'done' || ((b.status === 'failed' || b.status === 'stalled') && b.health_ack_at)).length;
+    const toolbar = `
+      <div class="exec-toolbar">
+        <span class="empty-state-sub">${batches.length} shown · finished runs can be dismissed; failed runs stay until acknowledged or dismissed.</span>
+        <button class="btn btn-secondary btn-small" data-exec-act="clear-resolved" ${resolvedCount === 0 ? 'disabled' : ''}>Clear resolved${resolvedCount ? ` (${resolvedCount})` : ''}</button>
+      </div>`;
+
     if (batches.length === 0) {
-      container.innerHTML = '<p class="empty-state-sub">No recent runner executions.</p>';
+      container.innerHTML = toolbar + '<p class="empty-state-sub">No recent runner executions.</p>';
+      bindExecToolbar(container);
       return;
     }
 
-    container.innerHTML = `
+    container.innerHTML = toolbar + `
       <table class="data-table">
         <thead>
           <tr>
@@ -571,6 +594,7 @@ async function renderRecentExecutionsUI() {
             <th>Started</th>
             <th>Heartbeat / Finished</th>
             <th>Result Summary</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -604,14 +628,23 @@ async function renderRecentExecutionsUI() {
                 : `<span class="badge badge-orange">${b.status.toUpperCase()}</span>`;
 
               const res = b.result || {};
-              const summary = b.error
-                ? `<span class="text-danger">${escapeHtml(b.error)}</span>`
-                : res.copied_files_count != null
+              const resultLine = res.copied_files_count != null
                 ? `${res.copied_files_count} copied, ${res.ingested_files_count || 0} ingested`
-                : '—';
+                : null;
+              // A done batch shows its result; its error field is only a note.
+              const summary = b.status === 'done' && resultLine
+                ? resultLine + (b.error ? ` <span class="exec-note" title="${escapeHtml(b.error)}">(note)</span>` : '')
+                : b.error
+                ? `<span class="text-danger">${escapeHtml(b.error)}</span>`
+                : resultLine || '—';
+
+              const canDismiss = b.status !== 'running' || isStalled;
+              const dismissBtn = canDismiss
+                ? `<button class="btn btn-ghost btn-small" data-exec-act="dismiss" data-id="${b.id}" title="Remove from this list">Dismiss</button>`
+                : '';
 
               return `
-                <tr>
+                <tr data-batch-row="${b.id}">
                   <td class="mono" title="${b.id}">${b.id.slice(0, 8)}…</td>
                   <td><strong>${escapeHtml(name)}</strong></td>
                   <td>${statusBadge}</td>
@@ -619,6 +652,7 @@ async function renderRecentExecutionsUI() {
                   <td>${formatRelativeTime(b.started_at)}</td>
                   <td>${heartbeatInfo}</td>
                   <td>${summary}</td>
+                  <td class="exec-actions">${dismissBtn}</td>
                 </tr>
               `;
             })
@@ -626,7 +660,44 @@ async function renderRecentExecutionsUI() {
         </tbody>
       </table>
     `;
+    bindExecToolbar(container);
   } catch (err) {
     container.innerHTML = `<div class="error-msg">Failed to load recent executions: ${escapeHtml(err.message || String(err))}</div>`;
+  }
+}
+
+function bindExecToolbar(container) {
+  container.querySelectorAll('[data-exec-act="dismiss"]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.id;
+      btn.disabled = true;
+      btn.textContent = '…';
+      try {
+        await dismissBatch(id);
+        const row = container.querySelector(`[data-batch-row="${id}"]`);
+        if (row) row.remove();
+        renderRecentExecutionsUI();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Dismiss';
+        alert('Could not dismiss: ' + (err.message || err));
+      }
+    });
+  });
+  const clear = container.querySelector('[data-exec-act="clear-resolved"]');
+  if (clear) {
+    clear.addEventListener('click', async () => {
+      if (!confirm('Dismiss every finished run (done, ignored, and acknowledged failures) from this list?')) return;
+      clear.disabled = true;
+      clear.textContent = 'Clearing…';
+      try {
+        await dismissResolvedBatches();
+        renderRecentExecutionsUI();
+      } catch (err) {
+        clear.disabled = false;
+        clear.textContent = 'Clear resolved';
+        alert('Could not clear: ' + (err.message || err));
+      }
+    });
   }
 }

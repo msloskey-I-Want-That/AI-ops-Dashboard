@@ -78,3 +78,10 @@
   .health-item { flex-direction: column; align-items: stretch; }
   .health-item-actions .btn { width: 100%; min-height: 44px; text-align: center; }
 }
+
+/* Recent Executions: dismiss controls */
+.exec-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.exec-toolbar .empty-state-sub { margin: 0; }
+.btn-small { padding: 6px 12px; font-size: 0.8rem; }
+.exec-actions { text-align: right; white-space: nowrap; }
+.exec-note { color: var(--text-secondary); font-size: 0.8em; cursor: help; }
