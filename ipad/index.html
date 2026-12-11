@@ -28,21 +28,44 @@ h2{color:#7fd8ff;font-size:13px;font-weight:500;margin-bottom:8px}
 .big{display:flex;gap:28px;margin-top:14px;text-align:center}
 .big b{display:block;font-size:26px;font-weight:400}
 .big small{color:#9fb8c8;font-size:12px}
+#alert{display:none;background:rgba(255,80,80,.18);border:1px solid #ff8f8f;border-radius:14px;padding:10px 16px;color:#ffd0d0}
+#alert.on{display:block}
+.bottom{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.t{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:15px;padding:2px 6px;border-radius:6px;border:1px solid rgba(125,255,178,.35);background:rgba(125,255,178,.08)}
+.t.s1{border-color:rgba(255,200,97,.6);background:rgba(255,200,97,.14)}
+.t.s2{border-color:#ff8f8f;background:rgba(255,80,80,.25)}
+.t span{white-space:nowrap}
+.t span:first-child{overflow:hidden;text-overflow:ellipsis}
+.t span:last-child{color:#9fb8c8}
+@media (max-width:1000px){.bottom{grid-template-columns:1fr}#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-bottom:4px}
 .bar i{display:block;height:4px;background:#4fd1ff;border-radius:2px}
 #core{display:flex;align-items:center;justify-content:center;flex-direction:column}
-#core svg{width:100%;max-width:420px}
+#core svg{width:100%;max-width:380px}
 .spin{transform-origin:100px 100px;animation:s 24s linear infinite}
 .rev{animation-direction:reverse;animation-duration:14s}
 @keyframes s{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
 @media (max-width:800px){main{grid-template-columns:1fr}}
+/* compact so everything fits one iPad screen */
+body{gap:9px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px}
+main,.col,.bottom{gap:9px}
+section{padding:9px 14px}
+h2{margin-bottom:3px}
+.r{padding:2px 0;line-height:18px}
+.sub{padding:0 0 0 12px;line-height:16px}
+#alert{padding:6px 16px}
+.t{padding:1px 6px}
+#grid{gap:3px}
+.big{margin-top:8px}
 </style>
 </head>
 <body>
 <header><h1>J.A.R.V.I.S</h1><div id="stamp">connecting</div></header>
+<div id="alert" role="alert"></div>
 <main>
-<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>System health</h2><div id="health"></div></section></div>
+<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>System health</h2><div id="dbs"></div><div id="health"></div></section></div>
 <div id="core">
 <svg viewBox="0 0 200 200" role="img" aria-label="Ingestion reactor">
 <g fill="none" stroke="#4fd1ff">
@@ -61,9 +84,18 @@ h2{color:#7fd8ff;font-size:13px;font-weight:500;margin-bottom:8px}
 </div>
 <div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Problem files</h2><div id="under"></div></section></div>
 </main>
-<section><h2>Activity</h2><div id="feed"></div></section>
+<div class="bottom"><section><h2>Matter grid</h2><div id="grid"></div></section><section><h2>Activity</h2><div id="feed"></div></section></div>
 <script>
 const API='https://izgkopvrwhetqaomejns.supabase.co/rest/v1/rpc/jarvis_ipad';
+const moved={};
+let alerts=[],stalls=[];
+function banner(){const a=[...alerts,...stalls];$('alert').textContent=a.length?'Alert: '+a.slice(0,4).join('  ·  ')+(a.length>4?'  ·  and '+(a.length-4)+' more':''):'';$('alert').className=a.length?'on':'';}
+function watch(work){const now=Date.now();stalls=[];for(const w of work){if(!(w.t>0)||w.p==='Queued')continue;const k=w.m+'|'+w.p;if(!moved[k]||moved[k].d!==w.d)moved[k]={d:w.d,t:now};else if(w.d<w.t&&now-moved[k].t>=600000)stalls.push('No progress for '+Math.round((now-moved[k].t)/60000)+' min: '+w.m+' '+w.p);}banner();}
+function drawMore(x){
+  alerts=x.alerts;banner();
+  $('grid').innerHTML=x.grid.map(m=>`<div class="t s${Number(m.s)||0}"><span>${esc(m.n)}</span><span>${esc(m.w)}</span></div>`).join('');
+  $('dbs').innerHTML=row('Databases',x.db.ok+' of '+x.db.total+' checked ok',x.db.ok===x.db.total?'g':'w')+x.db.bad.map(b=>row(b.n,b.why,b.why==='error'?'b':'w').replace('class="r"','class="r sub"')).join('');
+}
 const APIKEY='sb_publishable_6BPbiblpkNBAl-F5IvBBwA_D8Q_1adT';
 const KEY=location.hash.slice(1);
 const $=id=>document.getElementById(id);
@@ -88,6 +120,7 @@ const subs=a=>(a||[]).map(x=>row(x.n,num(x.c),'').replace('class="r"','class="r 
 const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Number(p)||0)}%"></i></div>`;
 function draw(d){
   $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')+(w.t>0&&w.p!=='Queued'?bar(100*w.d/w.t)+`<div class="r sub"><span>${Math.floor(100*w.d/w.t)}%</span><span>${esc(pace(w))}</span></div>`:'')).join(''):row('Nothing running','idle');
+  watch(d.work);
   const b=d.backups||{};
   $('health').innerHTML=row('Runner',ago(d.runner_min),d.runner_min==null||d.runner_min>=15?'b':'g')
     +row('Drive watcher',d.drive_err?'error':ago(d.drive_min),d.drive_err?'b':'g')
@@ -99,7 +132,7 @@ function draw(d){
   const q=d.problems||{top:[]},t=d.today||{};
   $('under').innerHTML=d.under.map(u=>row(u.n,u.pct+'% ingested','w')+bar(u.pct)).join('')
     +row('Needs OCR',num(q.ocr),q.ocr>0?'w':'g')+row('Unparsed',num(q.unparsed),q.unparsed>0?'w':'g')+row('Unreadable',num(q.unreadable),q.unreadable>0?'w':'g')
-    +q.top.map(x=>row(x.n,num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
+    +q.top.slice(0,4).map(x=>row(x.n,num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
   $('today').innerHTML=[[t.files,'files in today'],[t.done,'batches done'],[t.failed,'failed']].map(x=>`<div><b>${num(x[0])}</b><small>${x[1]}</small></div>`).join('');
   $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,new Date(f.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
   const p=d.pct??0;
@@ -108,16 +141,20 @@ function draw(d){
   $('count').textContent=d.complete+' of '+d.matters+' matters complete';
 }
 function stamp(t,bad){$('stamp').textContent=t;$('stamp').className=bad?'stale':'';}
+async function get(url){
+  const r=await fetch(url,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY}),cache:'no-store'});
+  if(!r.ok)throw new Error('server '+r.status);
+  return r.json();
+}
 async function load(){
   if(!KEY){stamp('open this page from your setup link',true);return;}
   try{
-    const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY}),cache:'no-store'});
-    if(!r.ok)throw new Error('server '+r.status);
-    const d=await r.json();
-    if(!d){stamp('setup link not recognized',true);return;}
-    draw(d);last=Date.now();
+    const [d,x]=await Promise.all([get(API),get(API+'_more')]);
+    if(!d||!x){stamp('setup link not recognized',true);return;}
+    draw(d);drawMore(x);last=Date.now();
     stamp(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · live');
   }catch(e){
+    if(!last||Date.now()-last>300000){alerts=['This screen cannot reach the data'];stalls=[];banner();}
     stamp(last?'offline · showing '+new Date(last).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'cannot reach the data',true);
   }
 }
