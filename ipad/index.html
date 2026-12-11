@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS HUD</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 45%,#0d3350,#04101b 65%,#02080f);color:#dff6ff;font:15px -apple-system,system-ui,sans-serif;min-height:100vh;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:baseline}
+h1{font-size:22px;font-weight:500;letter-spacing:7px}
+#stamp{color:#9fb8c8}
+#stamp.stale{color:#ff8f8f}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col>section{flex:1}
+section{background:rgba(150,215,255,.08);border:1px solid rgba(160,225,255,.25);border-radius:18px;padding:14px 16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);min-width:0}
+h2{color:#7fd8ff;font-size:13px;font-weight:500;margin-bottom:8px}
+.r{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
+.r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r span:last-child{white-space:nowrap;color:#9fb8c8}
+.r span.g{color:#7dffb2}.r span.w{color:#ffc861}.r span.b{color:#ff8f8f}
+.bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-bottom:4px}
+.bar i{display:block;height:4px;background:#4fd1ff;border-radius:2px}
+#core{display:flex;align-items:center;justify-content:center;flex-direction:column}
+#core svg{width:100%;max-width:420px}
+.spin{transform-origin:100px 100px;animation:s 24s linear infinite}
+.rev{animation-direction:reverse;animation-duration:14s}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:800px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>J.A.R.V.I.S</h1><div id="stamp">connecting</div></header>
+<main>
+<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>System health</h2><div id="health"></div></section></div>
+<div id="core">
+<svg viewBox="0 0 200 200" role="img" aria-label="Ingestion reactor">
+<g fill="none" stroke="#4fd1ff">
+<circle cx="100" cy="100" r="96" stroke-opacity=".2"/>
+<circle class="spin" cx="100" cy="100" r="88" stroke-opacity=".55" stroke-dasharray="2 9" stroke-width="4"/>
+<circle cx="100" cy="100" r="74" stroke-opacity=".15" stroke-width="11"/>
+<circle id="arc" cx="100" cy="100" r="74" stroke-width="11" stroke-dasharray="0 465" transform="rotate(-90 100 100)"/>
+<circle class="spin rev" cx="100" cy="100" r="58" stroke-dasharray="40 14" stroke-opacity=".7"/>
+<circle cx="100" cy="100" r="45" stroke-opacity=".45" stroke-width="3"/>
+</g>
+<text id="pct" x="100" y="105" text-anchor="middle" fill="#fff" font-size="30">--</text>
+<text x="100" y="123" text-anchor="middle" fill="#9fb8c8" font-size="10">ingested</text>
+</svg>
+<div id="count" style="color:#9fb8c8"></div>
+</div>
+<div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Matters under 100%</h2><div id="under"></div></section></div>
+</main>
+<section><h2>Activity</h2><div id="feed"></div></section>
+<script>
+const API='https://izgkopvrwhetqaomejns.supabase.co/rest/v1/rpc/jarvis_ipad';
+const APIKEY='sb_publishable_6BPbiblpkNBAl-F5IvBBwA_D8Q_1adT';
+const KEY=location.hash.slice(1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const row=(a,b,c)=>`<div class="r"><span>${esc(a)}</span><span class="${c||''}">${esc(b)}</span></div>`;
+const num=n=>Number(n||0).toLocaleString('en-US');
+const ago=m=>m==null?'unknown':m<1?'now':m<120?m+' min ago':Math.round(m/60)+' hr ago';
+let last=0;
+function draw(d){
+  $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')).join(''):row('Nothing running','idle');
+  const b=d.backups||{};
+  $('health').innerHTML=row('Runner',ago(d.runner_min),d.runner_min==null||d.runner_min>=15?'b':'g')
+    +row('Drive watcher',d.drive_err?'error':ago(d.drive_min),d.drive_err?'b':'g')
+    +row('Backups',b.total?b.good+' of '+b.total+' current':'not checked',b.total&&b.good===b.total?'g':'w');
+  const a=(label,n,c)=>row(label,num(n),n>0?c:'g');
+  $('attn').innerHTML=a('Waiting on approval',d.pending,'b')+a('Failed batches',d.failed,'b')+a('Held files',d.held,'w')
+    +a('Not loaded',d.notloaded,'b')+a('Known backlog',d.backlog,'w')+a('Password protected',d.locked,'w');
+  $('under').innerHTML=d.under.length?d.under.map(u=>row(u.n,u.pct+'%')+`<div class="bar"><i style="width:${Number(u.pct)||0}%"></i></div>`).join(''):row('All matters complete','100%','g');
+  $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,new Date(f.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
+  const p=d.pct??0;
+  $('pct').textContent=d.pct==null?'--':p+'%';
+  $('arc').setAttribute('stroke-dasharray',(465*p/100)+' 465');
+  $('count').textContent=d.complete+' of '+d.matters+' matters complete';
+}
+function stamp(t,bad){$('stamp').textContent=t;$('stamp').className=bad?'stale':'';}
+async function load(){
+  if(!KEY){stamp('open this page from your setup link',true);return;}
+  try{
+    const r=await fetch(API,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY}),cache:'no-store'});
+    if(!r.ok)throw new Error('server '+r.status);
+    const d=await r.json();
+    if(!d){stamp('setup link not recognized',true);return;}
+    draw(d);last=Date.now();
+    stamp(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · live');
+  }catch(e){
+    stamp(last?'offline · showing '+new Date(last).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'cannot reach the data',true);
+  }
+}
+load();setInterval(load,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
+</script>
+</body>
+</html>
