@@ -5,10 +5,11 @@
 <title>JARVIS HUD</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="robots" content="noindex">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+html{background:#02080f;min-height:100%}
 body{background:radial-gradient(ellipse at 50% 45%,#0d3350,#04101b 65%,#02080f);color:#dff6ff;font:15px -apple-system,system-ui,sans-serif;min-height:100vh;min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) 18px 18px;display:flex;flex-direction:column;gap:14px}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:22px;font-weight:500;letter-spacing:7px}
@@ -23,6 +24,10 @@ h2{color:#7fd8ff;font-size:13px;font-weight:500;margin-bottom:8px}
 .r span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r span:last-child{white-space:nowrap;color:#9fb8c8}
 .r span.g{color:#7dffb2}.r span.w{color:#ffc861}.r span.b{color:#ff8f8f}
+.sub{padding:1px 0 1px 12px;font-size:13px;color:#9fb8c8}
+.big{display:flex;gap:28px;margin-top:14px;text-align:center}
+.big b{display:block;font-size:26px;font-weight:400}
+.big small{color:#9fb8c8;font-size:12px}
 .bar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-bottom:4px}
 .bar i{display:block;height:4px;background:#4fd1ff;border-radius:2px}
 #core{display:flex;align-items:center;justify-content:center;flex-direction:column}
@@ -52,8 +57,9 @@ h2{color:#7fd8ff;font-size:13px;font-weight:500;margin-bottom:8px}
 <text x="100" y="123" text-anchor="middle" fill="#9fb8c8" font-size="10">ingested</text>
 </svg>
 <div id="count" style="color:#9fb8c8"></div>
+<div class="big" id="today"></div>
 </div>
-<div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Matters under 100%</h2><div id="under"></div></section></div>
+<div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Problem files</h2><div id="under"></div></section></div>
 </main>
 <section><h2>Activity</h2><div id="feed"></div></section>
 <script>
@@ -66,16 +72,35 @@ const row=(a,b,c)=>`<div class="r"><span>${esc(a)}</span><span class="${c||''}">
 const num=n=>Number(n||0).toLocaleString('en-US');
 const ago=m=>m==null?'unknown':m<1?'now':m<120?m+' min ago':Math.round(m/60)+' hr ago';
 let last=0;
+const seen={};
+function pace(w){
+  const k=w.m+'|'+w.p, now=Date.now();
+  let a=seen[k]||[];
+  if(a.length&&w.d<a[a.length-1].d)a=[];
+  a.push({t:now,d:w.d});
+  seen[k]=a=a.filter(x=>now-x.t<=600000);
+  const f=a[0],mins=(now-f.t)/60000,rate=mins>=1?(w.d-f.d)/mins:0;
+  if(rate<=0)return mins>=1?'no movement for '+Math.round(mins)+' min':'measuring speed';
+  const left=Math.max(0,w.t-w.d)/rate;
+  return num(Math.round(rate))+' per min · about '+(left<90?Math.max(1,Math.round(left))+' min':(left/60).toFixed(1)+' hr')+' left';
+}
+const subs=a=>(a||[]).map(x=>row(x.n,num(x.c),'').replace('class="r"','class="r sub"')).join('');
+const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Number(p)||0)}%"></i></div>`;
 function draw(d){
-  $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')).join(''):row('Nothing running','idle');
+  $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')+(w.t>0&&w.p!=='Queued'?bar(100*w.d/w.t)+`<div class="r sub"><span>${Math.floor(100*w.d/w.t)}%</span><span>${esc(pace(w))}</span></div>`:'')).join(''):row('Nothing running','idle');
   const b=d.backups||{};
   $('health').innerHTML=row('Runner',ago(d.runner_min),d.runner_min==null||d.runner_min>=15?'b':'g')
     +row('Drive watcher',d.drive_err?'error':ago(d.drive_min),d.drive_err?'b':'g')
-    +row('Backups',b.total?b.good+' of '+b.total+' current':'not checked',b.total&&b.good===b.total?'g':'w');
+    +row('Backups',b.total?b.good+' of '+b.total+' current':'not checked',b.total&&b.good===b.total?'g':'w')
+    +(d.backup_bad||[]).map(x=>row(x.n,x.why,'w').replace('class="r"','class="r sub"')).join('');
   const a=(label,n,c)=>row(label,num(n),n>0?c:'g');
   $('attn').innerHTML=a('Waiting on approval',d.pending,'b')+a('Failed batches',d.failed,'b')+a('Held files',d.held,'w')
-    +a('Not loaded',d.notloaded,'b')+a('Known backlog',d.backlog,'w')+a('Password protected',d.locked,'w');
-  $('under').innerHTML=d.under.length?d.under.map(u=>row(u.n,u.pct+'%')+`<div class="bar"><i style="width:${Number(u.pct)||0}%"></i></div>`).join(''):row('All matters complete','100%','g');
+    +a('Not loaded',d.notloaded,'b')+a('Known backlog',d.backlog,'w')+subs(d.backlog_by)+a('Password protected',d.locked,'w')+subs(d.locked_by);
+  const q=d.problems||{top:[]},t=d.today||{};
+  $('under').innerHTML=d.under.map(u=>row(u.n,u.pct+'% ingested','w')+bar(u.pct)).join('')
+    +row('Needs OCR',num(q.ocr),q.ocr>0?'w':'g')+row('Unparsed',num(q.unparsed),q.unparsed>0?'w':'g')+row('Unreadable',num(q.unreadable),q.unreadable>0?'w':'g')
+    +q.top.map(x=>row(x.n,num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
+  $('today').innerHTML=[[t.files,'files in today'],[t.done,'batches done'],[t.failed,'failed']].map(x=>`<div><b>${num(x[0])}</b><small>${x[1]}</small></div>`).join('');
   $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,new Date(f.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
   const p=d.pct??0;
   $('pct').textContent=d.pct==null?'--':p+'%';
