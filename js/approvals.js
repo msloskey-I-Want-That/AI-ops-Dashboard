@@ -181,6 +181,44 @@ export async function loadRecentExecutions() {
   return data || [];
 }
 
+// ---------------- Auto approve ----------------
+// The switch only sets a flag; the database does the approving, so it works with the dashboard closed.
+// Batches for mapped, active matters are approved as they seal. New or unmapped folders stay held.
+
+async function renderAutoApprove(userEmail) {
+  const btn = el('btn-auto-approve');
+  const note = el('auto-approve-note');
+  if (!btn || !note) return;
+
+  const { data, error } = await supabase.from('ingest_settings').select('auto_approve').eq('id', 1).single();
+  if (error) {
+    note.textContent = `Could not read the setting: ${error.message}`;
+    btn.disabled = true;
+    return;
+  }
+
+  const on = data.auto_approve;
+  btn.setAttribute('aria-checked', String(on));
+  btn.disabled = false;
+  note.textContent = on
+    ? 'On. Existing matters are approved automatically. New folders still wait for you.'
+    : 'Off. Every batch waits for your approval.';
+
+  btn.onclick = async () => {
+    if (!on && !window.confirm('Turn on auto approve? New batches for existing matters, and any waiting now, will run without asking you.')) return;
+    btn.disabled = true;
+    const res = await supabase
+      .from('ingest_settings')
+      .update({ auto_approve: !on, updated_by: userEmail, updated_at: new Date().toISOString() })
+      .eq('id', 1)
+      .select();
+    if (res.error || !res.data?.length) alert(`Could not change auto approve: ${res.error?.message || 'this account is not allowed'}`);
+    await renderAutoApprove(userEmail);
+    renderPendingBatchesUI(userEmail);
+    renderRecentExecutionsUI();
+  };
+}
+
 // ---------------- UI Rendering ----------------
 
 let currentTargetBatchId = null;
@@ -191,6 +229,7 @@ export async function initApprovalsView(projects, userEmail) {
   currentTargetBatchId = urlParams.get('batch');
 
   await Promise.all([
+    renderAutoApprove(userEmail),
     renderPendingBatchesUI(userEmail),
     renderHeldItemsUI(projects, userEmail),
     renderRecentExecutionsUI(),
