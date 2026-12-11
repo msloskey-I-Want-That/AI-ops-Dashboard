@@ -59,6 +59,19 @@ h2{margin-bottom:3px}
 .t{padding:1px 6px}
 #grid{gap:3px}
 .big{margin-top:8px}
+button.t{font-family:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#detail{display:none;position:fixed;inset:0;z-index:10;background:rgba(2,8,15,.6);align-items:center;justify-content:center;padding:18px}
+#detail.on{display:flex}
+#detail section{width:min(440px,100%);max-height:100%;overflow:auto;background:rgba(18,52,76,.92);padding:18px 20px}
+#detail h2{font-size:18px;color:#dff6ff;margin-bottom:10px}
+#detail .r{padding:5px 0;font-size:16px}
+#close{margin-top:12px;width:100%;padding:10px;border-radius:10px;border:1px solid rgba(160,225,255,.4);background:rgba(150,215,255,.12);color:#dff6ff;font:inherit}
+#night{position:fixed;inset:0;z-index:20;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+#night.on{opacity:.6}
+#edge{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;border:5px solid #ff5f5f;box-shadow:inset 0 0 60px 10px rgba(255,60,60,.75);animation:pulse 1.4s ease-in-out infinite}
+#edge.on{display:block}
+@keyframes pulse{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){#edge{animation:none}#night{transition:none}}
 </style>
 </head>
 <body>
@@ -85,15 +98,45 @@ h2{margin-bottom:3px}
 <div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Problem files</h2><div id="under"></div></section></div>
 </main>
 <div class="bottom"><section><h2>Matter grid</h2><div id="grid"></div></section><section><h2>Activity</h2><div id="feed"></div></section></div>
+<div id="detail"><section role="dialog" aria-modal="true" aria-labelledby="dname"><h2 id="dname"></h2><div id="dbody"></div><button id="close">Close</button></section></div>
+<div id="night"></div>
+<div id="edge"></div>
 <script>
 const API='https://izgkopvrwhetqaomejns.supabase.co/rest/v1/rpc/jarvis_ipad';
 const moved={};
 let alerts=[],stalls=[];
-function banner(){const a=[...alerts,...stalls];$('alert').textContent=a.length?'Alert: '+a.slice(0,4).join('  ·  ')+(a.length>4?'  ·  and '+(a.length-4)+' more':''):'';$('alert').className=a.length?'on':'';}
+let acked=[],grid=[],open=null,awake=0;
+try{acked=JSON.parse(localStorage.getItem('jarvisAck'))||[]}catch(e){}
+const akey=t=>t.replace(/\d+/g,'#');
+function save(){try{localStorage.setItem('jarvisAck',JSON.stringify(acked))}catch(e){}}
+function signal(){
+  const a=[...alerts,...stalls],fresh=a.some(t=>!acked.includes(akey(t))),h=new Date().getHours();
+  $('edge').className=fresh?'on':'';
+  $('night').className=(h>=21||h<7)&&!fresh&&Date.now()>awake?'on':'';
+}
+function banner(){const a=[...alerts,...stalls];$('alert').textContent=a.length?'Alert: '+a.slice(0,4).join('  ·  ')+(a.length>4?'  ·  and '+(a.length-4)+' more':''):'';$('alert').className=a.length?'on':'';signal();}
 function watch(work){const now=Date.now();stalls=[];for(const w of work){if(!(w.t>0)||w.p==='Queued')continue;const k=w.m+'|'+w.p;if(!moved[k]||moved[k].d!==w.d)moved[k]={d:w.d,t:now};else if(w.d<w.t&&now-moved[k].t>=600000)stalls.push('No progress for '+Math.round((now-moved[k].t)/60000)+' min: '+w.m+' '+w.p);}banner();}
+function showDetail(){
+  const m=grid.find(g=>g.n===open);
+  if(!m){$('detail').className='';open=null;return;}
+  const d=m.d||{},when=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'none recorded';
+  const r=(a,n,c)=>row(a,num(n),n>0?c:'g');
+  $('dname').textContent=m.n;
+  $('dbody').innerHTML=row('Status',m.w||'all clear',['g','w','b'][Number(m.s)||0])
+    +row('Files',num(d.files))+row('Ingested',num(d.ingested),d.ingested===d.files?'g':'w')
+    +r('Not ingested',d.notin,'w')+r('Missing from storage',d.missing,'b')+r('Password protected',d.locked,'w')
+    +r('Unreadable',d.unreadable,'w')+r('Unparsed',d.unparsed,'w')+r('Needs OCR',d.ocr,'w')+r('Backlog',d.backlog,'w')
+    +row('Last ingestion',d.last?when(d.last.t):'none recorded')
+    +(d.last?row('Last batch',num(d.last.n)+' file'+(d.last.n===1?'':'s')+' · '+d.last.st,d.last.st==='failed'?'b':''):'')
+    +row('Database checked',when(d.checked));
+  $('detail').className='on';
+}
 function drawMore(x){
-  alerts=x.alerts;banner();
-  $('grid').innerHTML=x.grid.map(m=>`<div class="t s${Number(m.s)||0}"><span>${esc(m.n)}</span><span>${esc(m.w)}</span></div>`).join('');
+  grid=x.grid;if(open)showDetail();
+  alerts=x.alerts;
+  const live=[...alerts,...stalls].map(akey);acked=acked.filter(k=>live.includes(k));save();
+  banner();
+  $('grid').innerHTML=x.grid.map(m=>`<button class="t s${Number(m.s)||0}" data-n="${esc(m.n)}"><span>${esc(m.n)}</span><span>${esc(m.w)}</span></button>`).join('');
   $('dbs').innerHTML=row('Databases',x.db.ok+' of '+x.db.total+' checked ok',x.db.ok===x.db.total?'g':'w')+x.db.bad.map(b=>row(b.n,b.why,b.why==='error'?'b':'w').replace('class="r"','class="r sub"')).join('');
 }
 const APIKEY='sb_publishable_6BPbiblpkNBAl-F5IvBBwA_D8Q_1adT';
@@ -158,7 +201,16 @@ async function load(){
     stamp(last?'offline · showing '+new Date(last).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'cannot reach the data',true);
   }
 }
-load();setInterval(load,30000);
+document.addEventListener('click',e=>{
+  awake=Date.now()+120000;
+  acked=[...new Set([...alerts,...stalls].map(akey))];save();
+  const t=e.target.closest('button.t');
+  if(t){open=t.dataset.n;showDetail();}
+  else if(e.target.id==='close'||e.target.id==='detail'){open=null;$('detail').className='';}
+  signal();
+});
+document.body.style.cursor='pointer';
+load();setInterval(load,30000);setInterval(signal,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script>
 </body>
