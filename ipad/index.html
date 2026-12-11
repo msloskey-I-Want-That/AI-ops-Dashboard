@@ -123,7 +123,7 @@ function showDetail(){
   const r=(a,n,c)=>row(a,num(n),n>0?c:'g');
   $('dname').textContent=m.n;
   $('dbody').innerHTML=row('Status',m.w||'all clear',['g','w','b'][Number(m.s)||0])
-    +row('Files',num(d.files))+row('Ingested',num(d.ingested),d.ingested===d.files?'g':'w')
+    +(d.files?row('Files',num(d.files))+row('Ingested',num(d.ingested),d.ingested===d.files?'g':'w'):row('File counts','not tracked'))
     +r('Not ingested',d.notin,'w')+r('Missing from storage',d.missing,'b')+r('Password protected',d.locked,'w')
     +r('Unreadable',d.unreadable,'w')+r('Unparsed',d.unparsed,'w')+r('Needs OCR',d.ocr,'w')+r('Backlog',d.backlog,'w')
     +row('Last ingestion',d.last?when(d.last.t):'none recorded')
@@ -160,6 +160,7 @@ function pace(w){
   return num(Math.round(rate))+' per min · about '+(left<90?Math.max(1,Math.round(left))+' min':(left/60).toFixed(1)+' hr')+' left';
 }
 const subs=a=>(a||[]).map(x=>row(x.n,num(x.c),'').replace('class="r"','class="r sub"')).join('');
+const full=n=>(grid.find(g=>g.n.toUpperCase().slice(0,18).trim()===n.trim())||{n}).n;
 const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Number(p)||0)}%"></i></div>`;
 function draw(d){
   $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')+(w.t>0&&w.p!=='Queued'?bar(100*w.d/w.t)+`<div class="r sub"><span>${Math.floor(100*w.d/w.t)}%</span><span>${esc(pace(w))}</span></div>`:'')).join(''):row('Nothing running','idle');
@@ -175,7 +176,7 @@ function draw(d){
   const q=d.problems||{top:[]},t=d.today||{};
   $('under').innerHTML=d.under.map(u=>row(u.n,u.pct+'% ingested','w')+bar(u.pct)).join('')
     +row('Needs OCR',num(q.ocr),q.ocr>0?'w':'g')+row('Unparsed',num(q.unparsed),q.unparsed>0?'w':'g')+row('Unreadable',num(q.unreadable),q.unreadable>0?'w':'g')
-    +q.top.slice(0,4).map(x=>row(x.n,num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
+    +q.top.slice(0,4).map(x=>row(full(x.n),num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
   $('today').innerHTML=[[t.files,'files in today'],[t.done,'batches done'],[t.failed,'failed']].map(x=>`<div><b>${num(x[0])}</b><small>${x[1]}</small></div>`).join('');
   $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,new Date(f.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
   const p=d.pct??0;
@@ -194,7 +195,7 @@ async function load(){
   try{
     const [d,x]=await Promise.all([get(API),get(API+'_more')]);
     if(!d||!x){stamp('setup link not recognized',true);return;}
-    draw(d);drawMore(x);last=Date.now();
+    drawMore(x);draw(d);last=Date.now();
     stamp(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · live');
   }catch(e){
     if(!last||Date.now()-last>300000){alerts=['This screen cannot reach the data'];stalls=[];banner();}
