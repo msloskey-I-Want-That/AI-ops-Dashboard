@@ -78,7 +78,7 @@ button.t{font-family:inherit;color:inherit;text-align:left;width:100%;cursor:poi
 <header><h1>J.A.R.V.I.S</h1><div id="stamp">connecting</div></header>
 <div id="alert" role="alert"></div>
 <main>
-<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>System health</h2><div id="dbs"></div><div id="health"></div></section></div>
+<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>Network</h2><div id="net"></div></section><section><h2>System health</h2><div id="dbs"></div><div id="health"></div></section></div>
 <div id="core">
 <svg viewBox="0 0 200 200" role="img" aria-label="Ingestion reactor">
 <g fill="none" stroke="#4fd1ff">
@@ -184,6 +184,15 @@ function draw(d){
   $('arc').setAttribute('stroke-dasharray',(465*p/100)+' 465');
   $('count').textContent=d.complete+' of '+d.matters+' matters complete';
 }
+function drawNet(n){
+  if(!n||n.age==null){$('net').innerHTML=row('Network',n?'no data yet':'cannot check','w');return;}
+  if(n.age>300){$('net').innerHTML=row('Monitor not reporting','last '+ago(Math.floor(n.age/60)),'b');return;}
+  const off=n.offline||[];
+  $('net').innerHTML=row('Internet',n.wan_up?'up · '+(n.latency??0)+' ms':'DOWN',!n.wan_up?'b':n.latency>100?'w':'g')
+    +row('Down / up',(n.down??0)+' / '+(n.up??0)+' Mbps')
+    +(n.ctrl_ok?row('Devices',num(n.dev_on)+' of '+num(n.dev_total)+' online · '+num(n.clients)+' clients',n.dev_on>=n.dev_total?'g':'w')
+      +(off.length?row('Offline: '+off.join(', '),'','w').replace('class="r"','class="r sub"'):''):row('Devices','UniFi login failed','w'));
+}
 function stamp(t,bad){$('stamp').textContent=t;$('stamp').className=bad?'stale':'';}
 async function get(url){
   const r=await fetch(url,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY}),cache:'no-store'});
@@ -193,9 +202,9 @@ async function get(url){
 async function load(){
   if(!KEY){stamp('open this page from your setup link',true);return;}
   try{
-    const [d,x]=await Promise.all([get(API),get(API+'_more')]);
+    const [d,x,n]=await Promise.all([get(API),get(API+'_more'),get(API+'_net').catch(()=>null)]);
     if(!d||!x){stamp('setup link not recognized',true);return;}
-    drawMore(x);draw(d);last=Date.now();
+    drawMore(x);draw(d);drawNet(n);last=Date.now();
     stamp(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · live');
   }catch(e){
     if(!last||Date.now()-last>300000){alerts=['This screen cannot reach the data'];stalls=[];banner();}
