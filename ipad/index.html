@@ -140,7 +140,7 @@ function drawMore(x){
   $('dbs').innerHTML=row('Databases',x.db.ok+' of '+x.db.total+' checked ok',x.db.ok===x.db.total?'g':'w')+x.db.bad.map(b=>row(b.n,b.why,b.why==='error'?'b':'w').replace('class="r"','class="r sub"')).join('');
 }
 const APIKEY='sb_publishable_6BPbiblpkNBAl-F5IvBBwA_D8Q_1adT';
-const KEY=location.hash.slice(1);
+let KEY=location.hash.slice(1);try{if(KEY)localStorage.setItem('jarvisKey',KEY);else KEY=localStorage.getItem('jarvisKey')||'';}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const row=(a,b,c)=>`<div class="r"><span>${esc(a)}</span><span class="${c||''}">${esc(b)}</span></div>`;
