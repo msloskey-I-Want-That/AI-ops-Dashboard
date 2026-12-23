@@ -72,13 +72,72 @@ button.t{font-family:inherit;color:inherit;text-align:left;width:100%;cursor:poi
 #edge.on{display:block}
 @keyframes pulse{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){#edge{animation:none}#night{transition:none}}
+
+/* four pages */
+header{align-items:center;gap:14px;flex-wrap:wrap}
+nav{display:flex;gap:6px;flex:1;justify-content:center}
+nav button{position:relative;min-height:44px;min-width:92px;padding:0 14px;border-radius:12px;border:1px solid rgba(160,225,255,.2);background:transparent;color:#9fb8c8;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav button[aria-selected=true]{background:rgba(150,215,255,.16);border-color:rgba(160,225,255,.55);color:#dff6ff}
+nav i{display:none;position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff5f5f}
+nav i.on{display:block}
+.page{display:none;flex:1;gap:9px;flex-direction:column}
+.page.on{display:flex}
+h2{display:flex;justify-content:space-between;gap:10px}
+h2 small{font-size:12px;font-weight:400;color:#7f98a8;white-space:nowrap}
+h2 small.old{color:#ffc861}
+#verdict{display:flex;gap:16px;align-items:center;padding:12px 18px}
+#verdict b{font-size:24px;font-weight:400;display:block;line-height:1.25}
+#verdict p{color:#9fb8c8}
+#verdict::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:#9fb8c8}
+#verdict.g::before{background:#7dffb2;box-shadow:0 0 18px #7dffb2}
+#verdict.w::before{background:#ffc861;box-shadow:0 0 18px #ffc861}
+#verdict.b::before{background:#ff5f5f;box-shadow:0 0 18px #ff5f5f}
+#verdict.b{border-color:#ff8f8f;background:rgba(255,80,80,.14)}
+.it{padding:6px 0 6px 12px;border-left:3px solid #7f98a8;margin:5px 0}
+.it.b{border-color:#ff8f8f}.it.w{border-color:#ffc861}
+.it p{color:#9fb8c8;font-size:13px;line-height:17px;margin-top:1px}
+.job{padding:4px 0}
+.job p{color:#9fb8c8;font-size:13px;line-height:16px}
+.job .r{padding:0}
+.nights{display:grid;grid-template-columns:minmax(96px,1.6fr) repeat(7,minmax(0,1fr));gap:4px;font-size:12px;align-items:center;margin-top:4px}
+.nights>span{color:#9fb8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nights>span.h{text-align:center;color:#7f98a8}
+.nights>em{font-style:normal;text-align:center;border-radius:6px;height:22px;line-height:22px;background:rgba(255,255,255,.05);color:#7f98a8}
+.nights>em.g{background:rgba(125,255,178,.16);color:#7dffb2}.nights>em.w{background:rgba(255,200,97,.18);color:#ffc861}.nights>em.b{background:rgba(255,80,80,.3);color:#ffd0d0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:9px;align-items:start}
+#grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#grid .t{font-size:13px;line-height:18px;min-height:32px;align-items:center;padding:4px 9px}
+.off{opacity:.6}
+.none{color:#9fb8c8;padding:3px 0}
+#p-home main{flex:0 1 auto}
+#p-home .col>section{flex:0 1 auto}
+#core{justify-content:flex-start}
+#soon .r span:first-child{white-space:normal}
+#soon .r{align-items:baseline}
+#cards{display:block;columns:3 320px;column-gap:9px}
+#cards section{break-inside:avoid;margin-bottom:9px}
+@media (max-width:1000px) and (min-width:700px){#p-home main{grid-template-columns:repeat(2,minmax(0,1fr))}#p-home #core{grid-column:1/-1;grid-row:3}#p-home #core svg{max-width:240px}}
+@media (max-width:700px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  h1{font-size:18px;letter-spacing:5px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:rgba(2,10,18,.94);border-top:1px solid rgba(160,225,255,.25)}
+  nav button{flex:1;min-width:0;padding:0}
+  .cards{grid-template-columns:1fr}
+  #verdict b{font-size:20px}
+  #core svg{max-width:220px}
+  #p-home #core{order:3}
+  #p-home .col:last-child{order:-1}
+}
 </style>
 </head>
 <body>
-<header><h1>J.A.R.V.I.S</h1><div id="stamp">connecting</div></header>
-<div id="alert" role="alert"></div>
+<header><h1>J.A.R.V.I.S</h1>
+<nav role="tablist" aria-label="Pages"><button role="tab" data-p="home">Home<i id="dot-home"></i></button><button role="tab" data-p="matters">Matters<i id="dot-matters"></i></button><button role="tab" data-p="machines">Machines<i id="dot-machines"></i></button><button role="tab" data-p="network">Network<i id="dot-network"></i></button></nav>
+<div id="stamp">connecting</div></header>
+<div class="page" id="p-home">
+<section id="verdict" role="status"><div><b id="vt">Checking</b><p id="vs"></p></div></section>
 <main>
-<div class="col"><section><h2>Working now</h2><div id="work"></div></section><section><h2>Network</h2><div id="net"></div></section><section><h2>System health</h2><div id="dbs"></div><div id="health"></div></section></div>
+<div class="col"><section><h2>Last night's jobs<small id="a-jobs"></small></h2><div id="jobs"></div></section><section><h2>Last 7 nights</h2><div id="nights"></div></section></div>
 <div id="core">
 <svg viewBox="0 0 200 200" role="img" aria-label="Ingestion reactor">
 <g fill="none" stroke="#4fd1ff">
@@ -95,104 +154,362 @@ button.t{font-family:inherit;color:inherit;text-align:left;width:100%;cursor:poi
 <div id="count" style="color:#9fb8c8"></div>
 <div class="big" id="today"></div>
 </div>
-<div class="col"><section><h2>Needs attention</h2><div id="attn"></div></section><section><h2>Problem files</h2><div id="under"></div></section></div>
+<div class="col"><section id="needbox"><h2>Needs you</h2><div id="need"></div></section><section><h2>Keep an eye on</h2><div id="watch"></div></section><section><h2>Working now</h2><div id="work"></div></section><section><h2>Coming up and expiring</h2><div id="soon"></div></section></div>
 </main>
-<div class="bottom"><section><h2>Matter grid</h2><div id="grid"></div></section><section><h2>Activity</h2><div id="feed"></div></section></div>
+</div>
+<div class="page" id="p-matters">
+<main>
+<div class="col"><section><h2>SuperAI migration<small id="a-mig"></small></h2><div id="mig"></div></section></div>
+<div class="col"><section><h2>Ingestion queue</h2><div id="attn"></div></section><section><h2>Pipeline</h2><div id="dbs"></div><div id="health"></div></section></div>
+<div class="col"><section><h2>Problem files</h2><div id="under"></div></section></div>
+</main>
+<section><h2>All matters<small>tap one for details</small></h2><div id="grid"></div></section>
+<section><h2>Activity, last 7 days</h2><div id="feed"></div></section>
+</div>
+<div class="page" id="p-machines"><div class="cards" id="cards"></div></div>
+<div class="page" id="p-network"><div class="cards">
+<section><h2>Internet and office network<small id="a-net"></small></h2><div id="net"></div></section>
+<section><h2>Matter connectors<small id="a-conn"></small></h2><div id="conn"></div></section>
+<section><h2>Security, last 24 hours<small id="a-sec"></small></h2><div id="sec"></div></section>
+<section><h2>Case tracker jobs<small id="a-trk"></small></h2><div id="trk"></div></section>
+</div></div>
 <div id="detail"><section role="dialog" aria-modal="true" aria-labelledby="dname"><h2 id="dname"></h2><div id="dbody"></div><button id="close">Close</button></section></div>
 <div id="night"></div>
 <div id="edge"></div>
 <script>
 const API='https://izgkopvrwhetqaomejns.supabase.co/rest/v1/rpc/jarvis_ipad';
-const moved={};
-let alerts=[],stalls=[];
-let acked=[],grid=[],open=null,awake=0;
-try{acked=JSON.parse(localStorage.getItem('jarvisAck'))||[]}catch(e){}
-const akey=t=>t.replace(/\d+/g,'#');
-function save(){try{localStorage.setItem('jarvisAck',JSON.stringify(acked))}catch(e){}}
-function signal(){
-  const a=[...alerts,...stalls],fresh=a.some(t=>!acked.includes(akey(t))),h=new Date().getHours();
-  $('edge').className=fresh?'on':'';
-  $('night').className=(h>=21||h<7)&&!fresh&&Date.now()>awake?'on':'';
-}
-function banner(){const a=[...alerts,...stalls];$('alert').textContent=a.length?'Alert: '+a.slice(0,4).join('  ·  ')+(a.length>4?'  ·  and '+(a.length-4)+' more':''):'';$('alert').className=a.length?'on':'';signal();}
-function watch(work){const now=Date.now();stalls=[];for(const w of work){if(!(w.t>0)||w.p==='Queued')continue;const k=w.m+'|'+w.p;if(!moved[k]||moved[k].d!==w.d)moved[k]={d:w.d,t:now};else if(w.d<w.t&&now-moved[k].t>=600000)stalls.push('No progress for '+Math.round((now-moved[k].t)/60000)+' min: '+w.m+' '+w.p);}banner();}
-function showDetail(){
-  const m=grid.find(g=>g.n===open);
-  if(!m){$('detail').className='';open=null;return;}
-  const d=m.d||{},when=t=>t?new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'none recorded';
-  const r=(a,n,c)=>row(a,num(n),n>0?c:'g');
-  $('dname').textContent=m.n;
-  $('dbody').innerHTML=row('Status',m.w||'all clear',['g','w','b'][Number(m.s)||0])
-    +(d.files?row('Files',num(d.files))+row('Ingested',num(d.ingested),d.ingested===d.files?'g':'w'):row('File counts','not tracked'))
-    +r('Not ingested',d.notin,'w')+r('Missing from storage',d.missing,'b')+r('Password protected',d.locked,'w')
-    +r('Unreadable',d.unreadable,'w')+r('Unparsed',d.unparsed,'w')+r('Needs OCR',d.ocr,'w')+r('Backlog',d.backlog,'w')
-    +row('Last ingestion',d.last?when(d.last.t):'none recorded')
-    +(d.last?row('Last batch',num(d.last.n)+' file'+(d.last.n===1?'':'s')+' · '+d.last.st,d.last.st==='failed'?'b':''):'')
-    +row('Database checked',when(d.checked));
-  $('detail').className='on';
-}
-function drawMore(x){
-  grid=x.grid;if(open)showDetail();
-  alerts=x.alerts;
-  const live=[...alerts,...stalls].map(akey);acked=acked.filter(k=>live.includes(k));save();
-  banner();
-  $('grid').innerHTML=x.grid.map(m=>`<button class="t s${Number(m.s)||0}" data-n="${esc(m.n)}"><span>${esc(m.n)}</span><span>${esc(m.w)}</span></button>`).join('');
-  $('dbs').innerHTML=row('Databases',x.db.ok+' of '+x.db.total+' checked ok',x.db.ok===x.db.total?'g':'w')+x.db.bad.map(b=>row(b.n,b.why,b.why==='error'?'b':'w').replace('class="r"','class="r sub"')).join('');
-}
 const APIKEY='sb_publishable_6BPbiblpkNBAl-F5IvBBwA_D8Q_1adT';
 let KEY=location.hash.slice(1);try{if(KEY)localStorage.setItem('jarvisKey',KEY);else KEY=localStorage.getItem('jarvisKey')||'';}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const row=(a,b,c)=>`<div class="r"><span>${esc(a)}</span><span class="${c||''}">${esc(b)}</span></div>`;
+const sub=(a,b,c)=>row(a,b,c).replace('class="r"','class="r sub"');
 const num=n=>Number(n||0).toLocaleString('en-US');
-const ago=m=>m==null?'unknown':m<1?'now':m<120?m+' min ago':Math.round(m/60)+' hr ago';
-let last=0;
+const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Number(p)||0)}%"></i></div>`;
+const plural=(n,w)=>num(n)+' '+w+(n===1?'':'s');
+
+// ---- time. Every time on the page is New York time, wherever the iPad is.
+const TZ='America/New_York';
+const ET=(t,o)=>new Date(t*1000).toLocaleString('en-US',{timeZone:TZ,...o});
+const clock=t=>ET(t,{hour:'numeric',minute:'2-digit'});
+const dayKey=t=>new Date(t*1000).toLocaleDateString('en-CA',{timeZone:TZ});
+const when=t=>!t?'never':dayKey(t)===dayKey(now())?clock(t):ET(t,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const ago=m=>m==null?'unknown':m<1?'now':m<120?Math.round(m)+' min ago':m<2880?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago';
+const age=t=>ago(Math.max(0,now()-t)/60);
+let S=null;                                             // last good answer: {d,x,n,o,at}
+const now=()=>S?S.t0+(Date.now()-S.at)/1000:Date.now()/1000;
+function setAge(id,t,limit){const e=$(id);if(!t){e.textContent='no reading';e.className='old';return;}e.textContent=age(t);e.className=now()-t>limit?'old':'';}
+
+// ---- alerts already seen (stops the red edge from pulsing), night dimming
+const moved={};
+let stalls=[],alerts=[],acked=[],grid=[],open=null,awake=0;
+try{acked=JSON.parse(localStorage.getItem('jarvisAck'))||[]}catch(e){}
+const akey=t=>t.replace(/\d+/g,'#');
+function save(){try{localStorage.setItem('jarvisAck',JSON.stringify(acked))}catch(e){}}
+function signal(){
+  const fresh=alerts.some(t=>!acked.includes(akey(t))),h=new Date().getHours();
+  $('edge').className=fresh?'on':'';
+  $('night').className=(h>=21||h<7)&&!fresh&&Date.now()>awake?'on':'';
+}
+function track(work){
+  const t=Date.now();stalls=[];
+  for(const w of work){
+    if(!(w.t>0)||w.p==='Queued')continue;
+    const k=w.m+'|'+w.p;
+    if(!moved[k]||moved[k].d!==w.d)moved[k]={d:w.d,t};
+    else if(w.d<w.t&&t-moved[k].t>=600000)stalls.push('No progress for '+Math.round((t-moved[k].t)/60000)+' min: '+w.m+' '+w.p);
+  }
+}
 const seen={};
 function pace(w){
-  const k=w.m+'|'+w.p, now=Date.now();
+  const k=w.m+'|'+w.p,t=Date.now();
   let a=seen[k]||[];
   if(a.length&&w.d<a[a.length-1].d)a=[];
-  a.push({t:now,d:w.d});
-  seen[k]=a=a.filter(x=>now-x.t<=600000);
-  const f=a[0],mins=(now-f.t)/60000,rate=mins>=1?(w.d-f.d)/mins:0;
+  if(!a.length||a[a.length-1].at!==S.at)a.push({t,d:w.d,at:S.at});
+  seen[k]=a=a.filter(x=>t-x.t<=600000);
+  const f=a[0],mins=f?(t-f.t)/60000:0,rate=mins>=1?(w.d-f.d)/mins:0;
   if(rate<=0)return mins>=1?'no movement for '+Math.round(mins)+' min':'measuring speed';
   const left=Math.max(0,w.t-w.d)/rate;
   return num(Math.round(rate))+' per min · about '+(left<90?Math.max(1,Math.round(left))+' min':(left/60).toFixed(1)+' hr')+' left';
 }
-const subs=a=>(a||[]).map(x=>row(x.n,num(x.c),'').replace('class="r"','class="r sub"')).join('');
-const full=n=>(grid.find(g=>g.n.toUpperCase().slice(0,18).trim()===n.trim())||{n}).n;
-const bar=p=>`<div class="bar"><i style="width:${Math.min(100,Number(p)||0)}%"></i></div>`;
-function draw(d){
+
+// ---- nightly jobs: due time (New York), how long after it a missing run counts as missed
+const JOBS=[
+  {k:'ptext',n:'Missing-text check',s:'Missing text',due:[22,45],grace:120,pc:1},
+  {k:'sync',n:'Copy to SuperAI',s:'SuperAI copy',due:[23,30],grace:60,pc:1},
+  {k:'pgdump',n:'Database backup',s:'Databases',due:[2,30],grace:60},
+  {k:'files',n:'Evidence file backup',s:'Evidence files',due:[3,30],grace:60}];
+function lastDue(j,t){                                  // latest due time that is already behind us
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(t*1000)).map(x=>[x.type,Number(x.value)]));
+  const back=(p.hour*60+p.minute-j.due[0]*60-j.due[1])*60+p.second;
+  return Math.floor(t-(back>=0?back:back+86400));
+}
+function jobState(j,o){
+  const E=o&&o.extra,r=E&&E.d.jobs&&E.d.jobs[j.k],t=now(),due=lastDue(j,t),limit=due+j.grace*60;
+  if(!E)return{c:'w',s:'no reading',unk:1};
+  if(r&&r.start>=due-900){
+    if(r.state==='running'&&t-r.start>4*3600)return{c:'w',s:'no result yet',unk:1,p:'started '+when(r.start)};
+    return{c:{ok:'g',look:'w',bad:'b',running:''}[r.state]??'w',s:{ok:'done',look:'done',bad:'FAILED',running:'running'}[r.state]||'unknown',p:when(r.start)+' · '+r.detail,bad:r.state==='bad',look:r.state==='look'};
+  }
+  const prev=r?'Last run '+when(r.start)+(r.state==='bad'?', failed':''):'No run seen yet';
+  if(t<limit)return{c:'',s:'due '+clock(due),p:prev};
+  if(r&&E.at>=limit)return{c:'b',s:'DID NOT RUN',bad:1,missed:1,p:prev};
+  return{c:'w',s:'no reading',unk:1,p:prev};
+}
+
+// ---- everything that decides the headline. red = act, unk = cannot tell, watch = not broken
+const fleet=o=>Object.fromEntries(((o&&o.fleet)||[]).map(m=>[m.m,m]));
+function judge(){
+  const {d,x,n,o}=S,t=now(),red=[],unk=[],watch=[],F=fleet(o),E=o&&o.extra,X=E?E.d:{},srv=X.srv||{};
+  const R=(pg,a,b)=>red.push({pg,t:a,p:b}),U=(a,b)=>unk.push({t:a,p:b}),W=(pg,a,b)=>watch.push({pg,t:a,p:b});
+  const dead=m=>!m||t-m.at>300,pc=F['JARVIS PC'],sv=F.SUPERAI,nas=F.NAS;
+  const netAt=n&&n.age!=null?S.t0-n.age:0;
+  const pcOff=!!o&&dead(pc)&&dead(sv)&&t-netAt>300;
+  if(t-S.t0>300)U('This screen cannot reach the data','Showing what it had at '+clock(S.t0)+'. Check the iPad\'s own internet connection.');
+  if(!o)U('Machine and nightly readings did not load','They should come back within a minute.');
+  if(pcOff&&t-S.t0<=300){
+    const at=Math.max(pc?pc.at:0,sv?sv.at:0,netAt),bw=F['BLACK WIDOW'];
+    R('machines','Your PC stopped reporting at '+when(at),'It may be off, asleep or without internet.'+(bw&&t-bw.at<300?' Black Widow is still reporting.':'')+' Drive ingestion and the copy to SuperAI wait until it is back. Server backups run without it and email you if one fails. Try connecting to it remotely, or ask someone to check that it is on.');
+  }
+  if(o&&!pcOff&&t-S.t0<=300){
+    if(dead(pc))U('No reading from the PC\'s own monitor',pc?'Last one '+when(pc.at)+'. Other readings from the PC still arrive, so it is on.':'');
+    if(!dead(sv)&&sv.d.ok===0||dead(sv)&&srv.ok===0)R('machines','SuperAI server is not answering','Its connectors and backups are affected. Supabase still works. Check power at the office, then the server itself.');
+    else if(dead(sv))U('No reading from the SuperAI server',sv?'Last one '+when(sv.at):'');
+    if(dead(nas))U('No reading from the NAS',nas?'Last one '+when(nas.at):'');
+    else if(nas.d.ok===0)R('machines','The NAS is not answering','Tonight\'s server backups cannot be saved until it is back.');
+    if(!E)U('No nightly readings yet','The PC sends them every 10 minutes.');
+    else if(t-E.at>1800)U('Nightly and server readings stopped updating','Last sent '+when(E.at)+'. The JARVIS screens on the PC send them, so they may be closed.');
+  }
+  // jobs
+  for(const j of JOBS){
+    const s=jobState(j,o);
+    if(s.bad)R('home',j.n+(s.missed?' did not run':' failed'),s.missed?s.p+(j.pc?'. The PC may have been asleep; it runs by itself once the PC is awake.':'. The server should also email you about this.'):s.p);
+    else if(s.unk&&E&&!pcOff)U(j.n+': no reading for the last run',s.p);
+    else if(s.look)W('home',j.n+': new files to look at',s.p);
+  }
+  const J=X.jobs||{};
+  if(J.check&&E.at-J.check.start>9000)R('home','The hourly backup checker has stopped','Last ran '+when(J.check.start)+'. Backup failure emails may not arrive.');
+  else if(J.check&&J.check.state==='bad')R('home','The hourly backup checker is failing','Check your email for the reason.');
+  if(J.snap&&(J.snap.state==='bad'||E.at-J.snap.start>7200))W('machines','Server snapshots are late','Last one '+when(J.snap.start));
+  // database alerts that the page already had
+  const hint=a=>/^Runner/.test(a)?'New Drive files are not being loaded. The PC runs this job.':/^Drive watcher/.test(a)?'New Drive files are not being noticed.':/^Failed batch/.test(a)?'Ask Claude to look before pressing Retry.':/^Database error/.test(a)?'The matter database did not answer its last check.':/^Backup late/.test(a)?'Supabase\'s own daily backup is over 30 hours old.':/^Job stopped/.test(a)?'A long job on the PC went quiet. It may have crashed.':/^Files waiting/.test(a)?'Approve or deny them on the main AI Ops page.':'';
+  for(const a of x.alerts)if(!(pcOff&&/^(Runner|Job stopped)/.test(a)))R('matters',a,hint(a));
+  for(const a of stalls)if(!pcOff)R('matters',a,'It may be stuck, or in a slow step.');
+  if(d.pending>0&&!x.alerts.some(a=>/^Files waiting/.test(a)))W('matters',plural(d.pending,'file')+' waiting for approval','');
+  if(d.held>0)W('matters',plural(d.held,'file')+' on hold','They have no matter or no database to go to yet.');
+  // server
+  if(srv.ok){
+    for(const p of srv.pools||[]){if(p.st!=='ONLINE')R('machines','Server storage "'+p.n+'" is '+p.st,'A drive may have failed. The data may still be fine, but do not wait.');else if(p.size&&p.used/p.size>.85)W('machines','Server storage "'+p.n+'" is '+Math.round(100*p.used/p.size)+'% full','');}
+    if(srv.smart&&srv.smart.bad.length)R('machines','A server drive is failing its health test',srv.smart.bad.join(', '));
+    if(srv.ups&&/\bOB\b/.test(srv.ups.st))R('machines','The server is running on battery','Battery at '+srv.ups.pct+'%. The power may be out at the office.');
+    if(srv.pg&&srv.pg.up!==1)R('machines','The SuperAI database is down','SuperAI connectors will not work. Supabase is separate and still works.');
+    if(srv.ctr&&srv.ctr.bad.length)R('machines','Server service not running',srv.ctr.bad.join(', '));
+    if(srv.reach&&srv.reach.tunnel===0)R('machines','The SuperAI web tunnel is off','SuperAI connectors cannot be reached. As of '+when(srv.chk)+'.');
+    if(srv.nas_mounted===0)R('machines','The server has lost its connection to the NAS','Backups cannot be saved. As of '+when(srv.chk)+'.');
+    const odd=((srv.failed||{}).names||[]).filter(f=>!/^run-/.test(f));
+    if(odd.length)W('machines','Failed server service: '+odd.join(', '),'');
+  }
+  if(!dead(sv)&&sv.d.cpu_temp>=92)W('machines','Server processor is hot: '+sv.d.cpu_temp+'°C','');
+  for(const m of [sv,pc,F['BLACK WIDOW']])if(!dead(m)){
+    for(const g of m.d.gpus||[])if(g.temp>=88)W('machines',name(m.m)+' graphics card is hot: '+g.temp+'°C','');
+    for(const k of m.d.disks||[])if(k.pct>=97)R('machines',name(m.m)+' drive '+k.d+' is '+k.pct+'% full','Jobs on that drive can stop when it fills.');else if(k.pct>=90)W('machines',name(m.m)+' drive '+k.d+' is '+k.pct+'% full','');
+  }
+  if(!dead(nas)&&nas.d.ok!==0){
+    if(nas.d.raid&&nas.d.raid!=='REDUNDANT')R('machines','The NAS has lost its drive protection','It says '+nas.d.raid+'. A drive may have failed.');
+    for(const k of nas.d.disks||[]){if(k.s!=='ONLINE')R('machines','NAS drive '+k.n+' is '+k.s,'Have the drive replaced.');else if(k.t>=55)W('machines','NAS drive '+k.n+' is hot: '+k.t+'°C','');}
+    if(nas.d.vol_tb&&nas.d.vol_free_tb/nas.d.vol_tb<.1)W('machines','The NAS is almost full','');
+  }
+  // network
+  if(n&&n.age!=null&&!pcOff){
+    if(t-netAt>300)U('The network monitor is not reporting','Last one '+when(netAt));
+    else{
+      if(!n.wan_up)R('network','Office internet is down','');
+      if((n.offline||[]).length)W('network','Network device offline: '+n.offline.join(', '),'');
+    }
+  }
+  const C=X.conn;
+  if(C&&C.bad.length)(C.bad.length>5?R:W)('network',plural(C.bad.length,'matter connector')+' not answering',C.bad.join(', ')+'. Checked '+when(C.at)+'.');
+  const ip=(X.sec||{}).ips;
+  if(ip&&ip.ok&&ip.day>0)W('network',plural(ip.day,'intrusion alert')+' in the last 24 hours',num(ip.blocked)+' blocked');
+  for(const r of (X.trk||{rows:[]}).rows)if(r[2]==='b')W('network','Case tracker: '+low(r[0])+' '+low(r[1]),'');
+  // migration, expirations
+  for(const m of X.mig||[]){
+    if(m.st==='partial')W('matters',full(m.n)+' is on SuperAI but not verified','');
+    if(m.c&&(m.c[0]!==m.c[1]||m.c[2]!==m.c[3]))W('matters',full(m.n)+': Supabase and SuperAI counts differ','At the last nightly copy.');
+  }
+  for(const e of expiring())if(e.left<=7)R('home',e.n+(e.left<0?' has expired':' expires '+dayText(e)),'Stops working: '+e.what);else if(e.left<=30)W('home',e.n+' expires '+dayText(e),'Affects: '+e.what);
+  return{red,unk,watch,pcOff};
+}
+const NAMES={'SUPERAI':'SuperAI server','JARVIS PC':'Your PC (JARVIS)','BLACK WIDOW':'Black Widow','RYAN PC':'Ryan\'s PC'};
+const name=m=>NAMES[m]||m;
+const low=s=>String(s||'').toLowerCase();
+const cap=s=>{s=low(s);return s.charAt(0).toUpperCase()+s.slice(1);};
+const full=n=>(grid.find(g=>g.n.toUpperCase().slice(0,18).trim()===n.trim())||{n:n.replace(/\w+/g,w=>w.length>3?w[0]+low(w.slice(1)):w)}).n;
+function expiring(){
+  const X=S.o&&S.o.extra?S.o.extra.d:{},today=Date.parse(dayKey(now()));
+  return(X.exp||[]).map(e=>({...e,left:Math.round((Date.parse(e.date)-today)/86400000)})).filter(e=>!isNaN(e.left)).sort((a,b)=>a.left-b.left);
+}
+const dayText=e=>new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+
+// ---- drawing
+const items=(a,c)=>a.map(i=>`<div class="it ${c}">${esc(i.t)}${i.p?`<p>${esc(i.p)}</p>`:''}</div>`).join('');
+function drawHome(v){
+  const {d,o}=S,k=v.red.length?'b':v.unk.length?'w':'g';
+  $('verdict').className=k;
+  $('vt').textContent=v.red.length?(v.red.length===1?v.red[0].t:v.red.length+' things need you'):v.unk.length?'Nothing broken that I can see, but some readings are missing':'All good';
+  $('vs').textContent=[v.red.length?'':v.unk.length?'':'Jobs, machines, network and matters all checked.',v.watch.length?plural(v.watch.length,'thing')+' to keep an eye on.':'',o&&o.auto===false?'Automatic approval of Drive files is off.':''].filter(Boolean).join(' ');
+  $('needbox').style.display=v.red.length||v.unk.length?'':'none';
+  $('need').innerHTML=items(v.red,'b')+items(v.unk,'');
+  $('watch').innerHTML=items(v.watch,'w')||'<div class="none">Nothing</div>';
+  setAge('a-jobs',o&&o.extra&&o.extra.at,1800);
+  $('jobs').innerHTML=JOBS.map(j=>{const s=jobState(j,o);return`<div class="job">${row(j.n,s.s,s.c)}${s.p?`<p>${esc(s.p)}</p>`:''}</div>`;}).join('');
+  // seven nights, each named by the evening it started
+  const by={};for(const r of(o&&o.runs)||[])by[r.job+r.night]=r;
+  const nights=[];for(let i=6;i>=0;i--)nights.push(dayKey(now()-12*3600-i*86400));
+  $('nights').innerHTML='<div class="nights"><span></span>'+nights.map(q=>`<span class="h">${new Date(q+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'})}</span>`).join('')
+    +JOBS.map(j=>`<span>${esc(j.s)}</span>`+nights.map(q=>{const r=by[j.k+q],w=r&&{ok:['g','OK'],look:['w','OK'],bad:['b','Fail'],running:['','Run']}[r.state];return w?`<em class="${w[0]}">${w[1]}</em>`:'<em title="no record">·</em>';}).join('')).join('')+'</div><div class="sub" style="padding:6px 0 0">A dot means no record for that night.</div>';
   $('work').innerHTML=d.work.length?d.work.map(w=>row(w.m,w.p+(w.t>0?' '+num(w.d)+' / '+num(w.t):''),'g')+(w.t>0&&w.p!=='Queued'?bar(100*w.d/w.t)+`<div class="r sub"><span>${Math.floor(100*w.d/w.t)}%</span><span>${esc(pace(w))}</span></div>`:'')).join(''):row('Nothing running','idle');
-  watch(d.work);
-  const b=d.backups||{};
-  $('health').innerHTML=row('Runner',ago(d.runner_min),d.runner_min==null||d.runner_min>=15?'b':'g')
-    +row('Drive watcher',d.drive_err?'error':ago(d.drive_min),d.drive_err?'b':'g')
-    +row('Backups',b.total?b.good+' of '+b.total+' current':'not checked',b.total&&b.good===b.total?'g':'w')
-    +(d.backup_bad||[]).map(x=>row(x.n,x.why,'w').replace('class="r"','class="r sub"')).join('');
-  const a=(label,n,c)=>row(label,num(n),n>0?c:'g');
-  $('attn').innerHTML=a('Waiting on approval',d.pending,'b')+a('Failed batches',d.failed,'b')+a('Held files',d.held,'w')
-    +a('Not loaded',d.notloaded,'b')+a('Known backlog',d.backlog,'w')+subs(d.backlog_by)+a('Password protected',d.locked,'w')+subs(d.locked_by);
-  const q=d.problems||{top:[]},t=d.today||{};
-  $('under').innerHTML=d.under.map(u=>row(u.n,u.pct+'% ingested','w')+bar(u.pct)).join('')
-    +row('Needs OCR',num(q.ocr),q.ocr>0?'w':'g')+row('Unparsed',num(q.unparsed),q.unparsed>0?'w':'g')+row('Unreadable',num(q.unreadable),q.unreadable>0?'w':'g')
-    +q.top.slice(0,4).map(x=>row(full(x.n),num(x.u+x.x+x.o),'').replace('class="r"','class="r sub"')).join('');
-  $('today').innerHTML=[[t.files,'files in today'],[t.done,'batches done'],[t.failed,'failed']].map(x=>`<div><b>${num(x[0])}</b><small>${x[1]}</small></div>`).join('');
-  $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,new Date(f.t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
-  const p=d.pct??0;
-  $('pct').textContent=d.pct==null?'--':p+'%';
-  $('arc').setAttribute('stroke-dasharray',(465*p/100)+' 465');
+  const t=now(),up=JOBS.map(j=>({n:j.n,t:lastDue(j,t)+86400})).sort((a,b)=>a.t-b.t).slice(0,2),cert=o&&o.extra&&o.extra.d.srv&&o.extra.d.srv.cert;
+  $('soon').innerHTML=up.map(u=>row(u.n,when(u.t))).join('')+expiring().slice(0,4).map(e=>row(e.n,dayText(e)+' · '+(e.left<0?'expired':plural(e.left,'day')),e.left<=7?'b':e.left<=30?'w':'')).join('')
+    +(cert>0?row('SuperAI web certificate, renews itself',plural(cert,'day'),cert<=7?'w':''):'');
+  const q=d.today||{};
+  $('today').innerHTML=[[q.files,'files in today'],[q.done,'batches done'],[q.failed,'failed']].map(z=>`<div><b>${num(z[0])}</b><small>${z[1]}</small></div>`).join('');
+  $('pct').textContent=d.pct==null?'--':d.pct+'%';
+  $('arc').setAttribute('stroke-dasharray',(465*(d.pct??0)/100)+' 465');
   $('count').textContent=d.complete+' of '+d.matters+' matters complete';
 }
-function drawNet(n){
-  if(!n||n.age==null){$('net').innerHTML=row('Network',n?'no data yet':'cannot check','w');return;}
-  if(n.age>300){$('net').innerHTML=row('Monitor not reporting','last '+ago(Math.floor(n.age/60)),'b');return;}
-  const off=n.offline||[];
-  $('net').innerHTML=row('Internet',n.wan_up?'up · '+(n.latency??0)+' ms':'DOWN',!n.wan_up?'b':n.latency>100?'w':'g')
-    +row('Down / up',(n.down??0)+' / '+(n.up??0)+' Mbps')
-    +(n.ctrl_ok?row('Devices',num(n.dev_on)+' of '+num(n.dev_total)+' online · '+num(n.clients)+' clients',n.dev_on>=n.dev_total?'g':'w')
-      +(off.length?row('Offline: '+off.join(', '),'','w').replace('class="r"','class="r sub"'):''):row('Devices','UniFi login failed','w'));
+const migOf=n=>((S.o&&S.o.extra&&S.o.extra.d.mig)||[]).find(m=>m.n===n.toUpperCase().slice(0,18).trim());
+function drawMatters(){
+  const {d,x,o}=S,E=o&&o.extra,X=E?E.d:{},M=X.mig;
+  setAge('a-mig',M&&E.at,1800);
+  if(!M)$('mig').innerHTML=row('SuperAI status','no reading','w');
+  else{
+    const g=f=>M.filter(f),done=g(m=>m.st==='done'),wait=g(m=>m.st==='supabase'&&!m.note),cmp=done.filter(m=>m.c),same=cmp.filter(m=>m.c[0]===m.c[1]&&m.c[2]===m.c[3]);
+    const list=(a,s,c)=>a.map(m=>sub(full(m.n),typeof s==='function'?s(m):s,c)).join('');
+    const notes={};for(const m of g(m=>m.st==='supabase'&&m.note))(notes[m.note]=notes[m.note]||[]).push(full(m.n));
+    $('mig').innerHTML=row('On SuperAI',done.length+' matters','g')
+      +row('Counts match Supabase',cmp.length?same.length+' of '+cmp.length:'no reading',cmp.length&&same.length===cmp.length?'g':'w')+(X.match_at?sub('Compared '+when(X.match_at),''):'')
+      +list(cmp.filter(m=>!same.includes(m)),'counts differ','w')
+      +list(g(m=>m.st==='running'),'moving now','g')+list(g(m=>m.st==='partial'),'loaded, not verified','w')
+      +row('Still to move',wait.length?String(wait.length):'none',wait.length?'':'g')+list(wait,'Supabase')
+      +Object.entries(notes).map(([k,v])=>row(cap(k),String(v.length))+(k==='empty'?'':v.map(n=>sub(n,'')).join(''))).join('');
+  }
+  const a=(l,n,c)=>row(l,num(n),n>0?c:'g'),subs=q=>(q||[]).map(z=>sub(z.n,num(z.c))).join('');
+  $('attn').innerHTML=a('Waiting on approval',d.pending,'b')+(o&&o.auto!=null?sub('Automatic approval',o.auto?'on':'off'):'')+a('Failed batches',d.failed,'b')+a('Held files',d.held,'w')+a('Not loaded',d.notloaded,'b')
+    +a('Known backlog',d.backlog,'w')+subs(d.backlog_by)+a('Password protected',d.locked,'w')+subs(d.locked_by);
+  const b=d.backups||{};
+  $('dbs').innerHTML=row('Databases',x.db.ok+' of '+x.db.total+' checked ok',x.db.ok===x.db.total?'g':'w')+x.db.bad.map(z=>sub(z.n,z.why,z.why==='error'?'b':'w')).join('');
+  const late=(now()-S.t0)/60;
+  $('health').innerHTML=row('Drive runner',ago(d.runner_min==null?null:d.runner_min+late),d.runner_min==null||d.runner_min>=15?'b':'g')
+    +row('Drive watcher',d.drive_err?'error':ago(d.drive_min==null?null:d.drive_min+late),d.drive_err||d.drive_min==null||d.drive_min>=30?'b':'g')
+    +row('Supabase backups',b.total?b.good+' of '+b.total+' current':'not checked',b.total&&b.good===b.total?'g':'w')+(b.checked?sub('Checked '+when(Date.parse(b.checked)/1000),''):'')
+    +(d.backup_bad||[]).map(z=>sub(z.n,z.why,'w')).join('');
+  const q=d.problems||{top:[]};
+  $('under').innerHTML=d.under.map(u=>row(u.n,u.pct+'% ingested','w')+bar(u.pct)).join('')
+    +a('Needs OCR',q.ocr,'w')+a('Unparsed',q.unparsed,'w')+a('Unreadable',q.unreadable,'w')+q.top.map(z=>sub(full(z.n),num(z.u+z.x+z.o))).join('');
+  $('grid').innerHTML=x.grid.map(m=>`<button class="t s${Number(m.s)||0}" data-n="${esc(m.n)}"><span>${esc(m.n)}</span><span>${esc(m.w)}</span></button>`).join('');
+  $('feed').innerHTML=d.feed.length?d.feed.map(f=>row(f.x,when(Date.parse(f.t)/1000),f.c==='bad'?'b':'')).join(''):row('No activity in the last 7 days','');
+  if(open)showDetail();
 }
+function showDetail(){
+  const m=grid.find(g=>g.n===open);
+  if(!m){$('detail').className='';open=null;return;}
+  const d=m.d||{},w=t=>t?when(Date.parse(t)/1000):'none recorded',g=migOf(m.n);
+  const r=(a,n,c)=>row(a,num(n),n>0?c:'g');
+  $('dname').textContent=m.n;
+  $('dbody').innerHTML=row('Status',m.w||'all clear',['g','w','b'][Number(m.s)||0])
+    +(g?row('SuperAI',{done:'on the server',running:'moving now',partial:'loaded, not verified'}[g.st]||(g.note||'not moved yet'),{done:'g',running:'g',partial:'w'}[g.st]):'')
+    +(g&&g.c?row('Documents, Supabase / SuperAI',num(g.c[0])+' / '+num(g.c[1]),g.c[0]===g.c[1]?'g':'w'):'')
+    +(d.files?row('Files',num(d.files))+row('Ingested',num(d.ingested),d.ingested===d.files?'g':'w'):row('File counts','not tracked'))
+    +r('Not ingested',d.notin,'w')+r('Missing from storage',d.missing,'b')+r('Password protected',d.locked,'w')
+    +r('Unreadable',d.unreadable,'w')+r('Unparsed',d.unparsed,'w')+r('Needs OCR',d.ocr,'w')+r('Backlog',d.backlog,'w')
+    +row('Last ingestion',d.last?w(d.last.t):'none recorded')
+    +(d.last?row('Last batch',plural(d.last.n,'file')+' · '+d.last.st,d.last.st==='failed'?'b':''):'')
+    +row('Database checked',w(d.checked));
+  $('detail').className='on';
+}
+const lvl=(v,w,b)=>v>=b?'b':v>=w?'w':'g';
+const upFor=s=>s>=172800?Math.floor(s/86400)+' days':Math.floor(s/3600)+' hr';
+const tb=b=>(b/1e12).toFixed(1)+' TB';
+function drawMachines(){
+  const {o}=S,F=fleet(o),E=o&&o.extra,s=E&&E.d.srv,order=['SUPERAI','NAS','JARVIS PC','BLACK WIDOW','RYAN PC'],t=now();
+  const list=[...order,...Object.keys(F).filter(k=>!order.includes(k))];
+  $('cards').innerHTML=list.map(k=>{
+    const m=F[k],old=!m||t-m.at>300,key=order.indexOf(k)<3&&order.includes(k);
+    let h=`<h2>${esc(name(k))}<small class="${old?'old':''}">${m?age(m.at):'no reading'}</small></h2>`;
+    if(!m)return`<section>${h}${row('Status','no reading','w')}</section>`;
+    const d=m.d;
+    h+=old?row('Status',(key?'silent since ':'off since ')+when(m.at),key?'b':''):row('Status',d.ok===0?'NOT ANSWERING':'on',d.ok===0?'b':'g');
+    let r='';
+    if(d.ok!==0){
+      if(d.up>0)r+=row('Running for',upFor(d.up));
+      if(d.cpu!=null)r+=row('Processor',d.cpu+'%'+(d.cpu_temp>0?' · '+d.cpu_temp+'°C':''),d.cpu_temp>0?lvl(d.cpu_temp,85,92):'');
+      else if(d.cpu_temp>0)r+=row('Temperature',d.cpu_temp+'°C',lvl(d.cpu_temp,65,75));
+      if(d.ram!=null)r+=row('Memory',d.ram+'%',lvl(d.ram,85,95));
+      (d.gpus||[]).forEach((g,i)=>{const nm=k==='SUPERAI'&&s&&s.gpus&&s.gpus[i]?s.gpus[i].n:g.name;r+=row(nm,g.util+'% · '+g.temp+'°C',lvl(g.temp,80,88));});
+      for(const q of d.disks||[])if(q.pct!=null)r+=row('Drive '+q.d,q.pct+'% of '+q.tb+' TB',lvl(q.pct,90,97));
+      if(k==='NAS'){
+        if(d.vol_tb)r+=row('Space free',d.vol_free_tb+' of '+d.vol_tb+' TB',d.vol_free_tb/d.vol_tb<.1?'w':'g');
+        if(d.raid)r+=row('Drive protection',low(d.raid),d.raid==='REDUNDANT'?'g':'b');
+        for(const q of d.disks||[])r+=row('Drive '+q.n,low(q.s)+' · '+q.t+'°C',q.s!=='ONLINE'?'b':lvl(q.t,50,55));
+      }
+    }
+    if(r&&old)r=`<div class="off">${r}</div>`;
+    if(k==='SUPERAI'&&s){
+      const so=t-E.at>1800;
+      r+=`<h2 style="margin-top:8px">Server details<small class="${so?'old':''}">${age(E.at)}</small></h2>`;
+      if(!s.ok)r+=row('Server feed','no answer','b');
+      else r+=`<div class="${so?'off':''}">`+(s.pools||[]).map(p=>row('Storage '+p.n,low(p.st)+' · '+tb(p.size-p.used)+' free',p.st!=='ONLINE'?'b':lvl(100*p.used/p.size,85,95))).join('')
+        +(s.smart?row('Drive health tests',s.smart.bad.length?s.smart.bad.length+' failing':'all '+s.smart.n+' pass · hottest '+s.smart.hot+'°C',s.smart.bad.length?'b':'g'):'')
+        +(s.pg?row('Databases',s.pg.up===1?num(s.pg.dbs)+' running':'DOWN',s.pg.up===1?'g':'b'):'')
+        +(s.ctr?row('Services',s.ctr.bad.length?s.ctr.bad.join(', ')+' down':'all '+s.ctr.n+' running',s.ctr.bad.length?'b':'g'):'')
+        +(s.ups?row('Power',(/\bOB\b/.test(s.ups.st)?'ON BATTERY':'wall power')+' · battery '+s.ups.pct+'%',/\bOB\b/.test(s.ups.st)?'b':'g'):row('Power','no reading','w'))
+        +(s.failed&&s.failed.n?row('Failed one-time tasks',num(s.failed.n),''):'')
+        +row('Web tunnel',s.reach&&s.reach.tunnel!=null?(s.reach.tunnel?'on':'OFF'):'no reading',s.reach&&s.reach.tunnel?'g':'b')+row('NAS connection',s.nas_mounted?'connected':'LOST',s.nas_mounted?'g':'b')
+        +sub('Tunnel and NAS last checked',s.chk?when(s.chk):'unknown')
+        +(s.restore?row('Last test restore',when(s.restore),t-s.restore>90*86400?'w':'g'):'')+'</div>';
+    }
+    return`<section>${h}${r}</section>`;
+  }).join('');
+}
+function drawNetwork(){
+  const {n,o}=S,X=o&&o.extra?o.extra.d:{},t=now(),na=n&&n.age!=null?S.t0-n.age:0;
+  setAge('a-net',na,300);
+  if(!na)$('net').innerHTML=row('Network',n?'no data yet':'cannot check','w');
+  else{
+    const off=n.offline||[],old=t-na>300;
+    $('net').innerHTML=(old?row('Monitor not reporting','since '+when(na),'b'):'')+`<div class="${old?'off':''}">`
+      +row('Internet',n.wan_up?'up · '+(n.latency??0)+' ms':'DOWN',old?'':!n.wan_up?'b':n.latency>100?'w':'g')+row('Down / up',(n.down??0)+' / '+(n.up??0)+' Mbps')
+      +(n.ctrl_ok?row('Network devices',num(n.dev_on)+' of '+num(n.dev_total)+' online',old?'':n.dev_on>=n.dev_total?'g':'w')+row('Connected now',plural(n.clients,'client'))+off.map(z=>sub(z,'offline','w')).join(''):row('Devices','UniFi login failed','w'))+'</div>';
+  }
+  const C=X.conn;setAge('a-conn',C&&C.at,2400);
+  $('conn').innerHTML=!C?row('Connectors','no reading','w'):row('Answering',(C.n-C.bad.length)+' of '+C.n,C.bad.length?'w':'g')+C.bad.map(z=>sub(z,'no answer','w')).join('')+'<div class="sub" style="padding:4px 0 0">The Supabase ones. SuperAI connectors need the web tunnel, on the Machines page.</div>';
+  const s=X.sec||{},ip=s.ips,w=s.web,dv=s.dev;setAge('a-sec',Math.min(...[ip,w,dv].filter(Boolean).map(z=>z.at),Infinity)===Infinity?0:Math.min(...[ip,w,dv].filter(Boolean).map(z=>z.at)),2400);
+  $('sec').innerHTML=(ip&&ip.ok?row('Intrusion alerts',num(ip.day),ip.day?'w':'g'):row('Intrusion alerts','no reading','w'))
+    +(dv&&dv.ok?row('New devices on the network',num(dv.new),dv.new?'w':'g'):row('New devices','no reading','w'))
+    +(w&&w.ok?row('SuperAI web requests',num(w.day))+row('Refused sign-ins',num(w.denied))+row('Blocked by Cloudflare',num(w.blocked))+row('Server errors',num(w.errors)):row('SuperAI web requests','no reading','w'));
+  const T=X.trk;setAge('a-trk',T&&T.at,2400);
+  $('trk').innerHTML=T&&T.rows.length?T.rows.map(r=>row(cap(r[0]),low(r[1]),r[2])).join(''):row('Case tracker','no reading','w');
+}
+function render(){
+  if(!S)return;
+  const v=judge();
+  alerts=v.red.map(r=>r.t);
+  const live=alerts.map(akey);acked=acked.filter(k=>live.includes(k));save();
+  for(const p of['home','matters','machines','network'])$('dot-'+p).className=v.red.some(r=>r.pg===p)?'on':'';
+  drawHome(v);drawMatters();drawMachines();drawNetwork();signal();
+}
+
+// ---- pages
+let page='home';try{page=sessionStorage.getItem('jarvisPage')||'home'}catch(e){}
+function show(p){
+  page=$('p-'+p)?p:'home';try{sessionStorage.setItem('jarvisPage',page)}catch(e){}
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+page));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===page));
+}
+show(page);
+
+// ---- loading
 function stamp(t,bad){$('stamp').textContent=t;$('stamp').className=bad?'stale':'';}
 async function get(url){
   const r=await fetch(url,{method:'POST',headers:{apikey:APIKEY,'Content-Type':'application/json'},body:JSON.stringify({p_key:KEY}),cache:'no-store'});
@@ -202,25 +519,28 @@ async function get(url){
 async function load(){
   if(!KEY){stamp('open this page from your setup link',true);return;}
   try{
-    const [d,x,n]=await Promise.all([get(API),get(API+'_more'),get(API+'_net').catch(()=>null)]);
+    const [d,x,n,o]=await Promise.all([get(API),get(API+'_more'),get(API+'_net').catch(()=>null),get(API+'_ops').catch(()=>null)]);
     if(!d||!x){stamp('setup link not recognized',true);return;}
-    drawMore(x);draw(d);drawNet(n);last=Date.now();
-    stamp(new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' · live');
+    S={d,x,n,o,at:Date.now(),t0:Date.parse(d.asof)/1000};
+    grid=x.grid;track(d.work);render();
+    stamp(clock(S.t0)+' ET · live');
   }catch(e){
-    if(!last||Date.now()-last>300000){alerts=['This screen cannot reach the data'];stalls=[];banner();}
-    stamp(last?'offline · showing '+new Date(last).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'cannot reach the data',true);
+    stamp(S?'offline · showing '+clock(S.t0)+' ET':'cannot reach the data',true);
+    render();
+    if(!S){$('verdict').className='w';$('vt').textContent='This screen cannot reach the data';$('vs').textContent='Check the iPad\'s internet connection. It tries again every 30 seconds.';}
   }
 }
 document.addEventListener('click',e=>{
   awake=Date.now()+120000;
-  acked=[...new Set([...alerts,...stalls].map(akey))];save();
-  const t=e.target.closest('button.t');
-  if(t){open=t.dataset.n;showDetail();}
+  acked=[...new Set([...acked,...alerts.map(akey)])];save();
+  const t=e.target.closest('button.t'),p=e.target.closest('nav button');
+  if(p){show(p.dataset.p);window.scrollTo(0,0);}
+  else if(t){open=t.dataset.n;showDetail();}
   else if(e.target.id==='close'||e.target.id==='detail'){open=null;$('detail').className='';}
   signal();
 });
 document.body.style.cursor='pointer';
-load();setInterval(load,30000);setInterval(signal,10000);
+load();setInterval(load,30000);setInterval(render,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 </script>
 </body>
