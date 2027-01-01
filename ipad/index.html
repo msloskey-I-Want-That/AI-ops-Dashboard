@@ -138,7 +138,7 @@ h2 small.old{color:#ffc861}
 <div class="page" id="p-home">
 <section id="verdict" role="status"><div><b id="vt">Checking</b><p id="vs"></p></div></section>
 <main>
-<div class="col"><section><h2>Last night's jobs<small id="a-jobs"></small></h2><div id="jobs"></div></section><section><h2>Last 7 nights</h2><div id="nights"></div></section></div>
+<div class="col"><section><h2>NORM's note<small id="a-norm"></small></h2><div id="norm"></div></section><section><h2>Last night's jobs<small id="a-jobs"></small></h2><div id="jobs"></div></section><section><h2>Last 7 nights</h2><div id="nights"></div></section></div>
 <div id="core">
 <svg viewBox="0 0 200 200" role="img" aria-label="Ingestion reactor">
 <g fill="none" stroke="#4fd1ff">
@@ -369,6 +369,28 @@ function expiring(){
 }
 const dayText=e=>new Date(e.date+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
 
+// ---- NORM, the matter auditor. Counts only. A part that is missing or old says so and shows no numbers.
+function drawNorm(o){
+  const N=o&&o.extra&&o.extra.d.norm,t=now(),part=(k,lim)=>{const q=N&&N[k];return q&&q.ok&&q.at&&t-q.at<=lim?q:null;};
+  const last=k=>N&&N[k]&&N[k].at?'last reading '+when(N[k].at):'no reading yet';
+  const g=part('night',26*3600),u=part('rounds',3600),c=part('dates',7200);let h='';
+  setAge('a-norm',N&&N.night&&N.night.at,26*3600);
+  if(!N||N.err){$('norm').innerHTML=row('Nightly audit','no reading','w');return;}
+  if(N.night&&N.night.state==='running')h+=row('Audit','running now','g');
+  if(g){
+    h+=row('Audited '+when(g.at),plural(g.matters,'matter')+(g.complete?'':', not finished'),g.complete?'g':'w')
+      +sub('Files checked',num(g.files))+sub('PDF pages opened',num(g.pages))+sub('Test searches that found their text',num(g.found)+' of '+num(g.asked),g.found<g.asked?'b':'')
+      +row('New problems',g.new?num(g.new):'none',g.new?'w':'g')+(g.open?sub('Still open in all',num(g.open)):'')+(g.unchecked?sub('Things he could not check',num(g.unchecked)):'')
+      +row('Clean nights in a row',num(g.streak));
+  }else h+=row('Nightly audit',N.night&&N.night.state==='failed'?'did not finish':last('night'),N.night&&N.night.state==='failed'?'b':'w');
+  const on=N.rounds&&N.rounds.on;
+  if(u&&on)h+=row('New files checked today',num(u.new_today)+(u.new_bad?', '+plural(u.new_bad,'problem'):''),u.new_bad?'w':'')+(u.old_all?sub('Older files checked',num(u.old_done)+' of '+num(u.old_all)):'')+(u.conn_all?sub('Connectors answering',num(u.conn_ok)+' of '+num(u.conn_all),u.conn_ok<u.conn_all?'w':''):'');
+  else h+=row('Checks between audits',on?last('rounds'):'off',on?'w':'');
+  if(c)h+=row('Court dates, next 7 days',num(c.d7))+(c.today?sub('Today',num(c.today),'w'):'')+(c.next?sub('Next one',dayText({date:c.next})+(c.next_n>1?' · '+num(c.next_n)+' that day':'')):'')+(c.over?sub('Open in the tracker, date passed',num(c.over)):'');
+  else h+=row('Court dates',last('dates'),N.dates&&N.dates.at?'w':'');
+  $('norm').innerHTML=h;
+}
+
 // ---- drawing
 const items=(a,c)=>a.map(i=>`<div class="it ${c}">${esc(i.t)}${i.p?`<p>${esc(i.p)}</p>`:''}</div>`).join('');
 function drawHome(v){
@@ -379,6 +401,7 @@ function drawHome(v){
   $('needbox').style.display=v.red.length||v.unk.length?'':'none';
   $('need').innerHTML=items(v.red,'b')+items(v.unk,'');
   $('watch').innerHTML=items(v.watch,'w')||'<div class="none">Nothing</div>';
+  drawNorm(o);
   setAge('a-jobs',o&&o.extra&&o.extra.at,1800);
   $('jobs').innerHTML=JOBS.map(j=>{const s=jobState(j,o);return`<div class="job">${row(j.n,s.s,s.c)}${s.p?`<p>${esc(s.p)}</p>`:''}</div>`;}).join('');
   // seven nights, each named by the evening it started
